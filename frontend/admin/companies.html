@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#060C20" />
+        <title>Admin · TaskBridge</title>
+        <link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg" />
+        <link rel="stylesheet" href="../assets/css/base.css" />
+        <link rel="stylesheet" href="../assets/css/admin.css" />
+    </head>
+    <body class="page-admin is-guarding" data-root="../" data-page="companies">
+        <a class="skip-link" href="#main">Skip to content</a>
+
+        <div class="admin-shell">
+            <aside class="sidebar" id="sidebar" aria-label="Admin navigation"></aside>
+            <div class="sidebar-backdrop" data-sidebar-close></div>
+
+            <div class="admin-main">
+                <header class="admin-header" id="admin-header"></header>
+
+                <main class="admin-content" id="main">
+                    <div class="page-intro">
+                        <p>
+                            All company accounts. New companies stay <strong>pending</strong> until an administrator approves them — only
+                            approved, active companies can publish tasks.
+                        </p>
+                    </div>
+
+                    <section class="stats" aria-label="Company statistics">
+                        <div class="stat dark" data-stat="total">
+                            <span class="stat-icon"><i data-lucide="building-2"></i></span>
+                            <div>
+                                <p class="stat-label">Total companies</p>
+                                <p class="stat-value" data-value>
+                                    <span class="skeleton" style="width: 48px; height: 20px; display: inline-block"></span>
+                                </p>
+                            </div>
+                        </div>
+                        <div class="stat success" data-stat="approved">
+                            <span class="stat-icon"><i data-lucide="badge-check"></i></span>
+                            <div>
+                                <p class="stat-label">Approved</p>
+                                <p class="stat-value" data-value>
+                                    <span class="skeleton" style="width: 48px; height: 20px; display: inline-block"></span>
+                                </p>
+                            </div>
+                        </div>
+                        <div class="stat warning" data-stat="pending">
+                            <span class="stat-icon"><i data-lucide="hourglass"></i></span>
+                            <div>
+                                <p class="stat-label">Pending approval</p>
+                                <p class="stat-value" data-value>
+                                    <span class="skeleton" style="width: 48px; height: 20px; display: inline-block"></span>
+                                </p>
+                            </div>
+                        </div>
+                        <div class="stat danger" data-stat="rejected">
+                            <span class="stat-icon"><i data-lucide="circle-x"></i></span>
+                            <div>
+                                <p class="stat-label">Rejected</p>
+                                <p class="stat-value" data-value>
+                                    <span class="skeleton" style="width: 48px; height: 20px; display: inline-block"></span>
+                                </p>
+                            </div>
+                        </div>
+                        <div class="stat" data-stat="suspended">
+                            <span class="stat-icon"><i data-lucide="ban"></i></span>
+                            <div>
+                                <p class="stat-label">Suspended accounts</p>
+                                <p class="stat-value" data-value>
+                                    <span class="skeleton" style="width: 48px; height: 20px; display: inline-block"></span>
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="card table-card" aria-label="Companies">
+                        <div class="toolbar">
+                            <form id="companies-filters" class="toolbar-group" style="flex: 1" role="search">
+                                <label class="search"
+                                    ><i data-lucide="search"></i><span class="sr-only">Search companies</span
+                                    ><input
+                                        class="input"
+                                        type="search"
+                                        name="search"
+                                        placeholder="Search by company name or email…"
+                                        autocomplete="off"
+                                /></label>
+                                <label class="sr-only" for="f-approval">Approval status</label>
+                                <select class="select" id="f-approval" name="approval">
+                                    <option value="">All approvals</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="approved">Approved</option>
+                                    <option value="rejected">Rejected</option>
+                                </select>
+                                <label class="sr-only" for="f-status">Account status</label>
+                                <select class="select" id="f-status" name="status">
+                                    <option value="">All accounts</option>
+                                    <option value="active">Active</option>
+                                    <option value="suspended">Suspended</option>
+                                </select>
+                                <label class="sr-only" for="f-sort">Sort</label>
+                                <select class="select" id="f-sort" name="sort">
+                                    <option value="newest">Newest first</option>
+                                    <option value="oldest">Oldest first</option>
+                                    <option value="name">Name A–Z</option>
+                                </select>
+                                <button class="btn btn-ghost btn-sm" type="button" data-reset>
+                                    <i data-lucide="rotate-ccw"></i> Reset
+                                </button>
+                            </form>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Company</th>
+                                    <th scope="col">Approval</th>
+                                    <th scope="col">Account</th>
+                                    <th scope="col" class="text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="companies-table"></tbody>
+                        </table>
+                        <div class="table-foot" id="companies-table-pagination"></div>
+                    </section>
+                </main>
+            </div>
+        </div>
+
+        <script src="../assets/js/config.js"></script>
+        <script src="../assets/vendor/lucide.min.js"></script>
+        <script src="../assets/js/ui.js"></script>
+        <script src="../assets/js/api.js"></script>
+        <script src="../assets/js/toast.js"></script>
+        <script src="../assets/js/modal.js"></script>
+        <script src="../assets/js/layout.js"></script>
+        <script src="../assets/js/admin/companies.js"></script>
+    </body>
+</html>

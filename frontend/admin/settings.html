@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#060C20" />
+        <title>Admin · TaskBridge</title>
+        <link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg" />
+        <link rel="stylesheet" href="../assets/css/base.css" />
+        <link rel="stylesheet" href="../assets/css/admin.css" />
+    </head>
+    <body class="page-admin is-guarding" data-root="../" data-page="settings">
+        <a class="skip-link" href="#main">Skip to content</a>
+
+        <div class="admin-shell">
+            <aside class="sidebar" id="sidebar" aria-label="Admin navigation"></aside>
+            <div class="sidebar-backdrop" data-sidebar-close></div>
+
+            <div class="admin-main">
+                <header class="admin-header" id="admin-header"></header>
+
+                <main class="admin-content" id="main">
+                    <div class="settings-layout">
+                        <nav class="card settings-nav" aria-label="Settings sections">
+                            <a href="#profile" class="active"><i data-lucide="user-cog"></i> Admin profile</a>
+                            <a href="#password"><i data-lucide="key-round"></i> Change password</a>
+                            <a href="#commissions"><i data-lucide="badge-percent"></i> Commission rules</a>
+                        </nav>
+
+                        <div class="settings-sections">
+                            <!-- Profile -->
+                            <section class="card settings-section" id="profile" aria-labelledby="profile-title">
+                                <div class="card-head">
+                                    <div>
+                                        <h2 id="profile-title">Admin profile</h2>
+                                        <p>Your administrator account details.</p>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <form id="profile-form" class="form-grid" novalidate>
+                                        <div class="form-alert" data-form-alert hidden></div>
+                                        <div class="avatar-edit">
+                                            <span id="avatar-preview" class="avatar xl tone-1">…</span>
+                                            <div class="field" style="flex: 1; min-width: 220px">
+                                                <label class="label" for="avatar"
+                                                    >Avatar <span class="optional">JPG, PNG or WEBP · max 2 MB</span></label
+                                                >
+                                                <input type="file" id="avatar" name="avatar" accept="image/png,image/jpeg,image/webp" />
+                                                <label class="check mt-8" id="remove-avatar-wrap" hidden
+                                                    ><input type="checkbox" name="remove_avatar" value="1" /> Remove current avatar</label
+                                                >
+                                                <p class="field-error" data-error-for="avatar"></p>
+                                            </div>
+                                        </div>
+                                        <div class="form-grid cols-2">
+                                            <div class="field">
+                                                <label class="label" for="p-first">First name</label
+                                                ><input class="input" id="p-first" name="first_name" required maxlength="100" />
+                                                <p class="field-error"></p>
+                                            </div>
+                                            <div class="field">
+                                                <label class="label" for="p-last">Last name</label
+                                                ><input class="input" id="p-last" name="last_name" required maxlength="100" />
+                                                <p class="field-error"></p>
+                                            </div>
+                                            <div class="field">
+                                                <label class="label" for="p-name">Full display name</label
+                                                ><input class="input" id="p-name" name="name" maxlength="255" />
+                                                <p class="hint">Leave empty to use first + last name.</p>
+                                                <p class="field-error"></p>
+                                            </div>
+                                            <div class="field">
+                                                <label class="label" for="p-phone">Phone <span class="optional">Optional</span></label
+                                                ><input class="input" type="tel" id="p-phone" name="phone" maxlength="30" />
+                                                <p class="field-error"></p>
+                                            </div>
+                                            <div class="field span-2">
+                                                <label class="label" for="p-email">Email</label
+                                                ><input class="input" type="email" id="p-email" name="email" required />
+                                                <p class="field-error"></p>
+                                            </div>
+                                        </div>
+                                        <div class="form-actions">
+                                            <button class="btn btn-dark" type="submit"><span>Save profile</span></button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </section>
+
+                            <!-- Password -->
+                            <section class="card settings-section" id="password" aria-labelledby="password-title">
+                                <div class="card-head">
+                                    <div>
+                                        <h2 id="password-title">Change password</h2>
+                                        <p>Other devices will be signed out after the change.</p>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <form id="password-form" class="form-grid" novalidate>
+                                        <div class="form-alert" data-form-alert hidden></div>
+                                        <div class="field" style="max-width: 420px">
+                                            <label class="label" for="current_password">Current password</label
+                                            ><input
+                                                class="input"
+                                                type="password"
+                                                id="current_password"
+                                                name="current_password"
+                                                autocomplete="current-password"
+                                                required
+                                            />
+                                            <p class="field-error"></p>
+                                        </div>
+                                        <div class="form-grid cols-2">
+                                            <div class="field">
+                                                <label class="label" for="new_password">New password</label
+                                                ><input
+                                                    class="input"
+                                                    type="password"
+                                                    id="new_password"
+                                                    name="password"
+                                                    autocomplete="new-password"
+                                                    required
+                                                    minlength="8"
+                                                />
+                                                <p class="hint">At least 8 characters with letters and numbers.</p>
+                                                <p class="field-error" data-error-for="password"></p>
+                                            </div>
+                                            <div class="field">
+                                                <label class="label" for="password_confirmation">Confirm new password</label
+                                                ><input
+                                                    class="input"
+                                                    type="password"
+                                                    id="password_confirmation"
+                                                    name="password_confirmation"
+                                                    autocomplete="new-password"
+                                                    required
+                                                />
+                                                <p class="field-error" data-error-for="password_confirmation"></p>
+                                            </div>
+                                        </div>
+                                        <div class="form-actions">
+                                            <button class="btn btn-dark" type="submit"><span>Update password</span></button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </section>
+
+                            <!-- Commission rules -->
+                            <section class="card settings-section" id="commissions" aria-labelledby="commission-title">
+                                <div class="card-head">
+                                    <div>
+                                        <h2 id="commission-title">Commission rules</h2>
+                                        <p>
+                                            Active rules must cover every amount from 0.00 upwards without gaps or overlaps. Changes apply
+                                            to future payments only.
+                                        </p>
+                                    </div>
+                                    <button class="btn btn-outline btn-sm" type="button" id="add-rule">
+                                        <i data-lucide="plus"></i> Add rule
+                                    </button>
+                                </div>
+                                <div class="card-body">
+                                    <form id="commission-form" novalidate>
+                                        <div class="form-alert" data-form-alert hidden></div>
+                                        <div class="table-scroll">
+                                            <table class="data-table rules-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th scope="col">Rule name</th>
+                                                        <th scope="col">Minimum</th>
+                                                        <th scope="col">Maximum</th>
+                                                        <th scope="col">Percentage</th>
+                                                        <th scope="col">Active</th>
+                                                        <th scope="col"><span class="sr-only">Remove</span></th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="rules-body">
+                                                    <tr>
+                                                        <td colspan="6"><div class="skeleton"></div></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <p class="hint mt-8">
+                                            Leave “Maximum” empty for the highest rule (no upper limit). Boundaries are inclusive, e.g.
+                                            0.00–49.99 then 50.00 and above.
+                                        </p>
+                                        <div class="coverage" id="coverage" aria-hidden="true"></div>
+
+                                        <div class="preview-calc mt-16">
+                                            <div class="field">
+                                                <label class="label" for="preview-amount">Live preview — task amount</label>
+                                                <input class="input" type="number" min="0" step="0.01" id="preview-amount" value="40.00" />
+                                                <p class="hint">
+                                                    Preview of the rules in the editor. The server recalculates when a payment is confirmed.
+                                                </p>
+                                            </div>
+                                            <div class="breakdown" id="preview-result" aria-live="polite"></div>
+                                        </div>
+
+                                        <div class="form-actions mt-16">
+                                            <button class="btn btn-ghost" type="button" id="reset-rules">Discard changes</button>
+                                            <button class="btn btn-primary" type="submit"><span>Save commission rules</span></button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+
+        <script src="../assets/js/config.js"></script>
+        <script src="../assets/vendor/lucide.min.js"></script>
+        <script src="../assets/js/ui.js"></script>
+        <script src="../assets/js/api.js"></script>
+        <script src="../assets/js/toast.js"></script>
+        <script src="../assets/js/modal.js"></script>
+        <script src="../assets/js/layout.js"></script>
+        <script src="../assets/js/admin/settings.js"></script>
+    </body>
+</html>
