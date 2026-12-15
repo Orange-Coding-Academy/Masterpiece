@@ -30,7 +30,7 @@ class TaskMatchService
         // Open tasks the student has not applied to yet.
         $appliedTaskIds = Application::where('student_id', $student->id)->pluck('task_id');
         $tasks = Task::with(['company', 'category'])
-            ->where('status', 'open')
+            ->available()
             ->whereDate('deadline', '>=', now()->toDateString())
             ->whereNotIn('id', $appliedTaskIds)
             ->latest()

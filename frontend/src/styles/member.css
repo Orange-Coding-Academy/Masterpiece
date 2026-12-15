@@ -72,9 +72,6 @@ html[data-theme='dark'] .money-card { background: #060C20; border: 1px solid var
 .match-reason { font-size: 13.5px; }
 .match-actions { display: flex; gap: 8px; margin-top: auto; }
 
-.portfolio-preview .pp-headline { font-family: var(--font-head); font-size: 18px; color: var(--text); }
-.pp-numbers { display: flex; gap: 24px; margin: 12px 0; }
-.pp-numbers strong { font-family: var(--font-head); font-size: 26px; color: var(--text); margin-right: 6px; }
 
 /* ---------- My tasks cards ---------- */
 .my-task-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
@@ -135,24 +132,39 @@ html[data-theme='dark'] .money-card { background: #060C20; border: 1px solid var
 .links-input { display: grid; gap: 8px; justify-items: start; }
 .links-input > div { width: 100%; }
 
-.my-app-list { display: grid; gap: 12px; }
-.my-app { padding: 18px 20px; display: grid; gap: 10px; border-left: 4px solid var(--warning); }
+.my-app-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+.my-app { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; border-left: 4px solid var(--warning); }
 .my-app.status-accepted { border-left-color: #3FA34D; }
 .my-app.status-rejected { border-left-color: var(--danger); }
-.my-app-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
-.my-app-head h3 { font-size: 16.5px; }
-.my-app-head p { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; }
-.my-app-text { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.company-reply { font-size: 13.5px; background: var(--canvas); padding: 10px 12px; border-radius: 10px; }
-.my-app-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.my-app.status-withdrawn { border-left-color: var(--border); }
+.my-app-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.my-app-head h3 { font-size: 15px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.my-app-head p { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 12.5px; margin-top: 3px; }
+.my-app-text { font-size: 13.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.my-app .status-help { padding: 6px 9px; font-size: 12.5px; }
+.my-app .company-reply { font-size: 13px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.my-app .chip-list { max-height: 30px; overflow: hidden; }
+.my-app-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-top: auto; padding-top: 4px; }
 
 /* ---------- Profile ---------- */
 .profile-side { display: grid; gap: 16px; align-content: start; }
 .payout-card { border-color: color-mix(in srgb, var(--purple) 40%, var(--border)); }
 .payout-ok { display: flex; align-items: center; gap: 8px; color: var(--success); font-weight: 600; }
-.pay-summary { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13.5px; }
-.pay-summary span { display: inline-flex; align-items: center; gap: 6px; }
-.pay-summary strong { color: var(--text); }
+.pay-summary { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* My payments: simple, with two soft colour tiles for the totals */
+.payments-card .card-head { padding-bottom: 18px; }
+.pay-tile { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 12px; font-size: 12.5px; line-height: 1.2; color: var(--body); }
+.pay-tile > span { display: grid; }
+.pay-tile strong { font-family: var(--font-head); font-size: 16px; color: var(--text); }
+.pay-tile.received { background: var(--success-soft); }
+.pay-tile.received svg { color: #2F8A3E; }
+.pay-tile.waiting { background: var(--warning-soft); }
+.pay-tile.waiting svg { color: var(--warning); }
+.payments-card .money { color: #2F8A3E; font-weight: 700; }
+.payments-card .commission { color: var(--danger); }
+html[data-theme='dark'] .pay-tile.received svg,
+html[data-theme='dark'] .payments-card .money { color: var(--success); }
 .link-row { display: grid; grid-template-columns: 160px 1fr auto; gap: 8px; margin-bottom: 8px; }
 .link-row .field-error { grid-column: 1 / -1; }
 .project-edit { display: grid; gap: 6px; padding: 10px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; }
@@ -289,6 +301,7 @@ html[data-theme='dark'] .pf-skill { color: var(--lilac); }
 }
 @media (max-width: 900px) {
   .md-top { grid-template-columns: 1fr; }
+  .my-app-list { grid-template-columns: 1fr; }
   .public-detail-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .review-layout { grid-template-columns: 1fr; }
 }
@@ -301,6 +314,7 @@ html[data-theme='dark'] .pf-skill { color: var(--lilac); }
   .filters-bar .select { flex: 1; min-width: 0; }
   .filters-count { width: 100%; margin-left: 0; }
   .my-app-head { flex-direction: column; }
+  .my-app-list { grid-template-columns: 1fr; }
   .deadline-timer .countdown { font-size: 22px; }
   .public-task-grid, .my-task-grid { grid-template-columns: 1fr; }
 }
@@ -309,19 +323,16 @@ html[data-theme='dark'] .pf-skill { color: var(--lilac); }
 .member-dash { display: grid; gap: 16px; }
 .member-dash > * { margin: 0; }
 .member-dash .md-top { margin: 0; }
-.member-dash .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.member-dash .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .card-head h2 { display: flex; align-items: center; gap: 8px; }
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
+  .member-dash .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
   .member-dash .kpi-grid { grid-template-columns: 1fr; }
 }
 
 /* ---------- Easier student pages ---------- */
-
-/* Sidebar: each link has a small line that says what the page is for */
-.page-member .nav-text { display: grid; line-height: 1.25; }
-.page-member .nav-text small { font-size: 11.5px; font-weight: 500; color: #7E859E; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.page-member .nav-item.active .nav-text small { color: inherit; opacity: .75; }
-.sidebar-collapsed .page-member .nav-text small { display: none; }
 
 /* "What to do now" */
 .next-step {
@@ -338,24 +349,6 @@ html[data-theme='dark'] .pf-skill { color: var(--lilac); }
 .next-step.purple { background: var(--purple-soft); border-color: var(--purple); }
 .next-step.purple .next-step-icon { background: var(--purple); color: #fff; }
 
-/* "How it works": the 5 steps of every task */
-.journey { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; counter-reset: step; }
-.journey li { position: relative; }
-.journey li:not(:last-child)::after { content: ''; position: absolute; top: 34px; right: -12px; width: 12px; height: 2px; background: var(--border); }
-.journey-step {
-  position: relative; height: 100%; display: grid; justify-items: start; gap: 4px; padding: 16px 14px; border-radius: 14px;
-  border: 1px solid var(--border); background: var(--canvas); transition: transform .2s var(--ease), border-color .2s;
-}
-.journey-step:hover { transform: translateY(-3px); border-color: var(--purple); }
-.journey-step strong { color: var(--text); font-size: 15px; }
-.journey-step small { color: var(--muted); font-size: 12.5px; line-height: 1.4; }
-.journey-num { position: absolute; top: 12px; right: 12px; font-size: 12px; font-weight: 700; color: var(--muted); }
-.journey-icon { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: var(--neutral-soft); color: var(--muted); margin-bottom: 4px; }
-.journey-count { font-family: var(--font-head); font-size: 24px; font-weight: 700; color: var(--muted); margin-top: 4px; }
-.journey-step.has .journey-icon { background: var(--purple); color: #fff; }
-.journey-step.has .journey-count { color: var(--purple); }
-html[data-theme='dark'] .journey-step.has .journey-count { color: var(--lilac); }
-
 /* One line under each status that says what it means */
 .status-help { display: flex; align-items: flex-start; gap: 7px; margin: 0; padding: 8px 10px; border-radius: 9px; background: var(--neutral-soft); color: var(--body); font-size: 13px; line-height: 1.45; }
 .status-help svg { flex: none; margin-top: 1px; color: var(--purple); }
@@ -366,11 +359,7 @@ html[data-theme='dark'] .journey-step.has .journey-count { color: var(--lilac); 
 .member-find .tasks-hero { padding: 4px 0 18px; }
 .member-find .tasks-hero h1 { font-size: clamp(24px, 3vw, 32px); }
 
-@media (max-width: 900px) {
-  .journey { grid-template-columns: repeat(2, 1fr); }
-  .journey li::after { display: none; }
-  .next-step { flex-wrap: wrap; }
-}
+
 @media (max-width: 520px) {
   .journey { grid-template-columns: 1fr; gap: 8px; }
   .journey-step { grid-template-columns: 38px 1fr auto; align-items: center; column-gap: 12px; row-gap: 0; padding: 10px 12px; }
@@ -378,3 +367,66 @@ html[data-theme='dark'] .journey-step.has .journey-count { color: var(--lilac); 
   .journey-count { grid-column: 3; grid-row: 1 / span 2; margin: 0; font-size: 22px; }
   .journey-num { display: none; }
 }
+
+/* ---------- Dashboard layout (short page, no long scroll) ---------- */
+
+/* Row 1: hello + what to do now | next deadline */
+.md-hero { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; }
+.md-next {
+  display: flex; flex-direction: column; gap: 14px; padding: 20px 22px; border-radius: 18px;
+  background: var(--lime-soft); border: 1px solid var(--lime-strong); animation: pf-in .5s var(--ease) both;
+}
+.md-next.danger { background: var(--danger-soft); border-color: var(--danger); }
+.md-next.danger .next-step-icon { background: var(--danger); color: #fff; }
+.md-next.purple { background: var(--purple-soft); border-color: var(--purple); }
+.md-next.purple .next-step-icon { background: var(--purple); color: #fff; }
+.md-hello { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.md-hello h2 { margin: 0; font-size: 22px; color: var(--text); }
+.md-next-body { display: flex; gap: 14px; align-items: flex-start; }
+.md-next-body h3 { margin: 2px 0 4px; font-size: 17px; color: var(--text); }
+.md-next-body p { margin: 0; color: var(--body); }
+.md-next-btn { align-self: flex-start; margin-top: auto; }
+
+.md-hero .deadline-card { display: flex; flex-direction: column; padding: 20px 22px; }
+.md-hero .deadline-card h3 { font-size: 18px; margin: 8px 0 2px; }
+.md-hero .deadline-timer { margin: 12px 0 8px; }
+.md-hero .deadline-timer .countdown { font-size: 22px; }
+.deadline-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: auto; }
+.deadline-foot .deadline-link { margin: 0; }
+
+/* Row 2: numbers. Tiles are links, so keep their text colours */
+.md-kpis .kpi { color: inherit; text-decoration: none; transition: transform .2s var(--ease), border-color .2s; }
+.md-kpis a.kpi:hover { transform: translateY(-2px); border-color: var(--purple); }
+.md-kpis .kpi-sub { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.kpi-money .kpi-value { color: var(--purple); }
+html[data-theme='dark'] .kpi-money .kpi-value { color: var(--lime); }
+.text-danger { color: var(--danger); font-weight: 600; }
+
+/* Row 3: the 5 steps, in one slim row */
+.md-journey { padding: 16px 18px; }
+.md-section-title { font-size: 16px; margin: 0 0 12px; color: var(--text); }
+.journey { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.journey-step {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; height: 100%;
+  border: 1px solid var(--border); background: var(--canvas); transition: transform .2s var(--ease), border-color .2s;
+}
+.journey-step:hover { transform: translateY(-2px); border-color: var(--purple); }
+.journey-step strong { flex: 1; color: var(--text); font-size: 14px; line-height: 1.25; }
+.journey-icon { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--neutral-soft); color: var(--muted); }
+.journey-count { font-family: var(--font-head); font-size: 20px; font-weight: 700; color: var(--muted); }
+.journey-step.has .journey-icon { background: var(--purple); color: #fff; }
+.journey-step.has .journey-count { color: var(--purple); }
+html[data-theme='dark'] .journey-step.has .journey-count { color: var(--lilac); }
+
+@media (max-width: 1100px) {
+  .journey { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .md-hero { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .journey { grid-template-columns: 1fr; gap: 8px; }
+}
+
+/* Space between the sidebar groups */
+.sidebar-nav > div + div .nav-group { padding-top: 16px; }

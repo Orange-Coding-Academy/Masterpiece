@@ -13,24 +13,24 @@ import ThemeButton from '../components/ThemeButton'
 const groups = [
   {
     title: 'Home',
-    links: [{ to: '/member', text: 'Dashboard', hint: 'Your work at a glance', icon: <LayoutDashboard size={18} /> }],
+    links: [{ to: '/member', text: 'Dashboard', icon: <LayoutDashboard size={18} /> }],
   },
   {
     title: 'Get work',
     links: [
-      { to: '/member/find', text: 'Find tasks', hint: 'Open tasks from companies', icon: <Search size={18} /> },
-      { to: '/member/applications', text: 'My applications', hint: 'Tasks you applied for', icon: <FileText size={18} /> },
+      { to: '/member/find', text: 'Find tasks', icon: <Search size={18} /> },
+      { to: '/member/applications', text: 'My applications', icon: <FileText size={18} /> },
     ],
   },
   {
     title: 'Do the work',
-    links: [{ to: '/member/tasks', text: 'My tasks', hint: 'Tasks you got, send your work', icon: <ListChecks size={18} /> }],
+    links: [{ to: '/member/tasks', text: 'My tasks', icon: <ListChecks size={18} /> }],
   },
   {
     title: 'Me',
     links: [
-      { to: '/member/portfolio', text: 'My portfolio', hint: 'Your finished projects', icon: <Sparkles size={18} /> },
-      { to: '/member/profile', text: 'Profile & payments', hint: 'Your info and your money', icon: <UserRound size={18} /> },
+      { to: '/member/portfolio', text: 'My portfolio', icon: <Sparkles size={18} /> },
+      { to: '/member/profile', text: 'Profile & payments', icon: <UserRound size={18} /> },
     ],
   },
 ]
@@ -141,10 +141,7 @@ const MemberLayout = () => {
                       className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}
                     >
                       {link.icon}
-                      <span className='nav-text'>
-                        {link.text}
-                        <small>{link.hint}</small>
-                      </span>
+                      <span className='nav-text'>{link.text}</span>
                     </NavLink>
                   </li>
                 ))}

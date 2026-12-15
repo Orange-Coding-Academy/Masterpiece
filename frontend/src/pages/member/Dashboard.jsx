@@ -44,7 +44,6 @@ const MemberDashboard = () => {
   const tasks = data.tasks
   const applications = data.applications
   const next = data.next_deadline
-  const portfolio = data.portfolio
 
   // "What to do now": one clear next step for the student.
   let nextStep = {
@@ -165,58 +164,30 @@ const MemberDashboard = () => {
         </div>
       )}
 
-      <section className='welcome member-welcome'>
-        <div>
-          <h2>
-            {greeting}, {data.student.first_name || data.student.name}.
-          </h2>
-          <p>Here is your work at a glance.</p>
-        </div>
-        <Link className='btn btn-primary' to='/member/find'>
-          Find new tasks <ArrowRight size={16} />
-        </Link>
-      </section>
-
-      {/* One clear next step */}
-      <section className={'next-step ' + (nextStep.tone || '')}>
-        <span className='next-step-icon'>{nextStep.icon}</span>
-        <div>
-          <p className='next-step-label'>What to do now</p>
-          <h3>{nextStep.title}</h3>
-          <p>{nextStep.text}</p>
-        </div>
-        <Link className='btn btn-dark' to={nextStep.link}>
-          {nextStep.button} <ArrowRight size={16} />
-        </Link>
-      </section>
-
-      {/* How every task works */}
-      <section className='card'>
-        <div className='card-head'>
-          <div>
-            <h2>How it works</h2>
-            <p>Every task goes through these 5 steps. The numbers are yours.</p>
+      {/* Row 1: hello + what to do now, and the next deadline */}
+      <div className='md-hero'>
+        <section className={'md-next ' + (nextStep.tone || '')}>
+          <div className='md-hello'>
+            <h2>
+              {greeting}, {data.student.first_name || data.student.name}.
+            </h2>
+            <Link className='btn btn-primary btn-sm' to='/member/find'>
+              <Search size={15} /> Find new tasks
+            </Link>
           </div>
-        </div>
-        <div className='card-body'>
-          <ol className='journey'>
-            {journey.map((step, index) => (
-              <li key={step.title}>
-                <Link to={step.link} className={step.count > 0 ? 'journey-step has' : 'journey-step'}>
-                  <span className='journey-num'>{index + 1}</span>
-                  <span className='journey-icon'>{step.icon}</span>
-                  <strong>{step.title}</strong>
-                  <small>{step.text}</small>
-                  <span className='journey-count'>{step.count}</span>
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+          <div className='md-next-body'>
+            <span className='next-step-icon'>{nextStep.icon}</span>
+            <div>
+              <p className='next-step-label'>What to do now</p>
+              <h3>{nextStep.title}</h3>
+              <p>{nextStep.text}</p>
+            </div>
+          </div>
+          <Link className='btn btn-dark md-next-btn' to={nextStep.link}>
+            {nextStep.button} <ArrowRight size={16} />
+          </Link>
+        </section>
 
-      <div className='md-top'>
-        {/* Next deadline: the special card */}
         <section className={next ? 'deadline-card ' + deadlineState(next.ends_at) : 'deadline-card empty'}>
           <p className='deadline-label'>
             <AlarmClock size={16} /> Next deadline
@@ -230,10 +201,12 @@ const MemberDashboard = () => {
               <div className='deadline-timer'>
                 <Countdown endsAt={next.ends_at} />
               </div>
-              {next.status === 'changes_requested' && <span className='badge danger'>Changes requested</span>}
-              <Link className='deadline-link' to={'/member/tasks/' + next.id}>
-                Open the task <ArrowRight size={14} />
-              </Link>
+              <div className='deadline-foot'>
+                {next.status === 'changes_requested' && <span className='badge danger'>Changes requested</span>}
+                <Link className='deadline-link' to={'/member/tasks/' + next.id}>
+                  Open the task <ArrowRight size={14} />
+                </Link>
+              </div>
             </>
           ) : (
             <>
@@ -242,33 +215,11 @@ const MemberDashboard = () => {
             </>
           )}
         </section>
-
-        {/* Money */}
-        <section className='money-card'>
-          <p className='money-label'>Total earned</p>
-          <p className='money-value'>{formatMoney(data.money.total_earned)}</p>
-          <div className='money-rows'>
-            <div>
-              <span>
-                <Hourglass size={14} /> Waiting for admin approval
-              </span>
-              <strong>{formatMoney(data.money.waiting_admin)}</strong>
-            </div>
-            <div>
-              <span>
-                <Clock3 size={14} /> Work under review
-              </span>
-              <strong>{formatMoney(data.money.under_review)}</strong>
-            </div>
-          </div>
-          <Link className='money-link' to='/member/profile#payments'>
-            See my payments <ArrowRight size={14} />
-          </Link>
-        </section>
       </div>
 
-      <section className='kpi-grid'>
-        <article className='card kpi'>
+      {/* Row 2: my numbers */}
+      <section className='kpi-grid md-kpis'>
+        <Link to='/member/tasks' className='card kpi'>
           <div className='kpi-top'>
             <div>
               <p className='kpi-label'>Active tasks</p>
@@ -279,10 +230,10 @@ const MemberDashboard = () => {
             </span>
           </div>
           <p className='kpi-sub'>
-            {tasks.in_progress} in progress · {tasks.under_review} under review
+            {tasks.in_progress} to do · {tasks.under_review} in review
+            {tasks.changes_requested > 0 && <span className='text-danger'> · {tasks.changes_requested} need changes</span>}
           </p>
-          {tasks.changes_requested > 0 && <span className='badge danger mt-8'>{tasks.changes_requested} need changes</span>}
-        </article>
+        </Link>
         <article className='card kpi'>
           <div className='kpi-top'>
             <div>
@@ -297,10 +248,10 @@ const MemberDashboard = () => {
             <span style={{ width: tasks.completion_rate + '%' }}></span>
           </div>
           <p className='kpi-sub'>
-            {tasks.finished} finished of {tasks.total} tasks you got
+            {tasks.finished} of {tasks.total} tasks finished
           </p>
         </article>
-        <article className='card kpi app-kpi'>
+        <Link to='/member/applications' className='card kpi'>
           <div className='kpi-top'>
             <div>
               <p className='kpi-label'>Applications</p>
@@ -315,7 +266,42 @@ const MemberDashboard = () => {
             <span className='badge success'>{applications.accepted} accepted</span>
             <span className='badge danger'>{applications.rejected} rejected</span>
           </div>
-        </article>
+        </Link>
+        <Link to='/member/profile#payments' className='card kpi kpi-money'>
+          <div className='kpi-top'>
+            <div>
+              <p className='kpi-label'>Total earned</p>
+              <p className='kpi-value'>{formatMoney(data.money.total_earned)}</p>
+            </div>
+            <span className='kpi-icon'>
+              <Wallet size={20} />
+            </span>
+          </div>
+          <p className='kpi-sub'>
+            <Hourglass size={13} /> {formatMoney(data.money.waiting_admin)} coming from admin
+          </p>
+          <p className='kpi-sub'>
+            <Clock3 size={13} /> {formatMoney(data.money.under_review)} in review
+          </p>
+        </Link>
+      </section>
+
+      {/* Row 3: the 5 steps of every task */}
+      <section className='card md-journey'>
+        <h2 className='md-section-title'>How it works</h2>
+        <ol className='journey'>
+          {journey.map((step, index) => (
+            <li key={step.title}>
+              <Link to={step.link} title={step.text} className={step.count > 0 ? 'journey-step has' : 'journey-step'}>
+                <span className='journey-icon'>{step.icon}</span>
+                <strong>
+                  {index + 1}. {step.title}
+                </strong>
+                <span className='journey-count'>{step.count}</span>
+              </Link>
+            </li>
+          ))}
+        </ol>
       </section>
 
       {/* AI matches */}
@@ -325,7 +311,7 @@ const MemberDashboard = () => {
             <h2>
               <Sparkles size={18} /> Tasks that match you
             </h2>
-            <p>Picked for you from your skills and your portfolio.</p>
+            <p>Open tasks that fit your skills.</p>
           </div>
           <Link className='btn btn-outline btn-sm' to='/member/find'>
             All tasks
@@ -366,44 +352,6 @@ const MemberDashboard = () => {
               </article>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* Portfolio preview */}
-      <section className='card portfolio-preview'>
-        <div className='card-head'>
-          <div>
-            <h2>My portfolio</h2>
-            <p>Updated by the AI every time you complete a task.</p>
-          </div>
-          <Link className='btn btn-dark btn-sm' to='/member/portfolio'>
-            Open portfolio
-          </Link>
-        </div>
-        <div className='card-body'>
-          <p className='pp-headline'>{portfolio.headline || 'Student on TaskBridge'}</p>
-          <div className='pp-numbers'>
-            <div>
-              <strong>{portfolio.projects.length}</strong>
-              <span>projects</span>
-            </div>
-            <div>
-              <strong>{portfolio.skills.length}</strong>
-              <span>skills</span>
-            </div>
-          </div>
-          <div className='chip-list'>
-            {portfolio.skills.slice(0, 10).map((skill) => (
-              <span className='chip purple' key={skill}>
-                {skill}
-              </span>
-            ))}
-          </div>
-          {portfolio.projects[0] && (
-            <p className='muted mt-16'>
-              Latest project: <strong>{portfolio.projects[0].title}</strong>
-            </p>
-          )}
         </div>
       </section>
     </div>

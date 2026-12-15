@@ -65,6 +65,22 @@ class MemberTest extends TestCase
             ->assertJsonPath('data.items.0.title', 'Laravel task');
     }
 
+    public function test_tasks_with_a_passed_deadline_are_hidden_and_closed(): void
+    {
+        $old = $this->task(['title' => 'Old task', 'deadline' => now()->subDay()->toDateString()]);
+        $today = $this->task(['title' => 'Ends today', 'deadline' => now()->toDateString()]);
+
+        $titles = collect($this->getJson('/api/tasks')->assertOk()->json('data.items'))->pluck('title');
+        $this->assertNotContains('Old task', $titles);
+        $this->assertContains('Ends today', $titles);
+
+        $this->getJson('/api/tasks/'.$old->slug)->assertNotFound();
+        $this->getJson('/api/tasks/'.$today->slug)->assertOk();
+
+        Sanctum::actingAs($this->student);
+        $this->postJson('/api/member/applications', ['task_id' => $old->id] + $this->application())->assertStatus(409);
+    }
+
     public function test_applying_needs_login_and_notifies_the_company(): void
     {
         $task = $this->task();

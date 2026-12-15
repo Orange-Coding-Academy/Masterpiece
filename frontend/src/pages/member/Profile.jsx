@@ -365,7 +365,7 @@ const Profile = () => {
       </div>
 
       {/* Payments */}
-      <section className='card table-card mt-16' id='payments'>
+      <section className='card table-card mt-16 payments-card' id='payments'>
         <div className='card-head'>
           <div>
             <h2>
@@ -375,11 +375,19 @@ const Profile = () => {
           </div>
           {summary && (
             <div className='pay-summary'>
-              <span>
-                <CheckCircle2 size={14} /> Received <strong>{formatMoney(summary.total_earned)}</strong>
+              <span className='pay-tile received'>
+                <CheckCircle2 size={18} />
+                <span>
+                  Received
+                  <strong>{formatMoney(summary.total_earned)}</strong>
+                </span>
               </span>
-              <span>
-                <Hourglass size={14} /> Waiting <strong>{formatMoney(summary.waiting)}</strong>
+              <span className='pay-tile waiting'>
+                <Hourglass size={18} />
+                <span>
+                  Waiting
+                  <strong>{formatMoney(summary.waiting)}</strong>
+                </span>
               </span>
             </div>
           )}
@@ -412,7 +420,7 @@ const Profile = () => {
                 <td data-label='Task amount' className='text-right'>
                   {formatMoney(p.task_amount)}
                 </td>
-                <td data-label='Commission' className='text-right muted'>
+                <td data-label='Commission' className='text-right commission'>
                   - {formatMoney(p.commission_amount)} ({p.commission_percentage}%)
                 </td>
                 <td data-label='You get' className='text-right'>

@@ -56,6 +56,15 @@ html[data-theme='dark'] .btn-outline:active { --btn-bg: var(--neutral-soft); --b
 html[data-theme='dark'] .btn-dark:hover { --btn-bg: #2F3758; }
 html[data-theme='dark'] .btn-ghost:hover { --btn-fg: #fff; }
 
+/* Parts that had a fixed light background: tables, modals, notifications, avatars */
+html[data-theme='dark'] .data-table th { background: var(--neutral-soft); color: var(--muted); }
+html[data-theme='dark'] .data-table tbody tr:not(.row-loading):hover td { background: rgba(139, 92, 246, 0.07); }
+html[data-theme='dark'] .modal-footer { background: var(--canvas); }
+html[data-theme='dark'] .quick-action:hover { background: var(--neutral-soft); }
+html[data-theme='dark'] .notif-item.unread { background: rgba(139, 92, 246, 0.1); }
+html[data-theme='dark'] .avatar.tone-2 { background: rgba(215, 255, 100, 0.15); color: #D7FF64; }
+html[data-theme='dark'] .avatar.tone-4 { background: rgba(255, 150, 100, 0.15); color: #FFB48A; }
+
 /* The theme button */
 .theme-btn {
   width: 40px; height: 40px; border-radius: 10px; display: inline-grid; place-items: center;

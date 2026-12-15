@@ -26,7 +26,7 @@ class ApplicationController extends ApiController
     public function form(Request $request, int $taskId, PortfolioService $portfolios): JsonResponse
     {
         $student = $request->user();
-        $task = Task::with(['company', 'category'])->where('status', 'open')->findOrFail($taskId);
+        $task = Task::with(['company', 'category'])->available()->findOrFail($taskId);
 
         $existing = Application::where('task_id', $task->id)->where('student_id', $student->id)->first();
 
@@ -44,7 +44,7 @@ class ApplicationController extends ApiController
         $student = $request->user();
         $data = $this->validateForm($request, true);
 
-        $task = Task::where('status', 'open')->find($data['task_id']);
+        $task = Task::available()->find($data['task_id']);
         if (! $task) {
             return $this->error('This task is not open for applications anymore.', 409);
         }

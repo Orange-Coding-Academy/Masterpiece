@@ -129,4 +129,14 @@ class Task extends Model
 
         return $files;
     }
+
+    /**
+     * Tasks a student can still apply for: open, and the deadline has not passed.
+     * A task is open until the end of its deadline day.
+     */
+    public function scopeAvailable($query)
+    {
+        return $query->where('status', 'open')
+            ->where(fn ($q) => $q->whereNull('deadline')->orWhereDate('deadline', '>=', now()->toDateString()));
+    }
 }

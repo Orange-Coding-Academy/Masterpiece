@@ -21,7 +21,7 @@ class PublicController extends ApiController
     public function categories(): JsonResponse
     {
         $categories = Category::where('is_active', true)
-            ->withCount(['tasks as open_tasks_count' => fn ($q) => $q->where('status', 'open')])
+            ->withCount(['tasks as open_tasks_count' => fn ($q) => $q->available()])
             ->orderBy('name')
             ->get()
             ->map(fn (Category $c) => [
@@ -66,7 +66,7 @@ class PublicController extends ApiController
     public function tasks(Request $request): JsonResponse
     {
         $query = Task::with(['company', 'category'])
-            ->where('status', 'open')
+            ->available()
             ->whereHas('company', fn ($q) => $q->where('status', 'active'));
 
         if ($request->filled('search')) {
@@ -108,7 +108,7 @@ class PublicController extends ApiController
     {
         $task = Task::with(['company', 'category'])
             ->where('slug', $slug)
-            ->whereIn('status', ['open'])
+            ->available()
             ->firstOrFail();
 
         return $this->success(TaskPresenter::details($task));
