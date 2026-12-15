@@ -106,7 +106,19 @@ class AuthController extends ApiController
         ], $message, 201);
     }
 
+    /** Login page for students and companies. */
     public function login(Request $request): JsonResponse
+    {
+        return $this->attempt($request, admin: false);
+    }
+
+    /** Separate login page for administrators. */
+    public function adminLogin(Request $request): JsonResponse
+    {
+        return $this->attempt($request, admin: true);
+    }
+
+    private function attempt(Request $request, bool $admin): JsonResponse
     {
         $credentials = $request->validate([
             'email' => ['required', 'string', 'email'],
@@ -120,6 +132,13 @@ class AuthController extends ApiController
             return $this->error('These credentials do not match our records.', 422, [
                 'email' => ['These credentials do not match our records.'],
             ]);
+        }
+
+        if ($admin && ! $user->isAdmin()) {
+            return $this->error('This page is for administrators only. Please use the main login page.', 403);
+        }
+        if (! $admin && $user->isAdmin()) {
+            return $this->error('Administrators sign in from the admin login page.', 403);
         }
 
         if (! $user->isActive()) {

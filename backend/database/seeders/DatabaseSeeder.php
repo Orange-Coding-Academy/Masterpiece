@@ -14,7 +14,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Fixed seed → the same realistic demo data on every machine.
+        // Fixed seed: the same sample data on every machine.
         mt_srand(20261128);
 
         $this->call([
@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
             CompanySeeder::class,
             MarketplaceSeeder::class, // tasks, applications and payments (kept consistent together)
             PortfolioSeeder::class,
+            NotificationSeeder::class, // sample notifications for companies
         ]);
     }
 }

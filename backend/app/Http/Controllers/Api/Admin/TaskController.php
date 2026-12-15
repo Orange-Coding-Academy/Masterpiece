@@ -73,8 +73,9 @@ class TaskController extends ApiController
                 'total' => (int) $statusCounts->sum(),
                 'open' => (int) ($statusCounts['open'] ?? 0),
                 'in_progress' => (int) ($statusCounts['in_progress'] ?? 0),
-                'submitted' => (int) ($statusCounts['submitted'] ?? 0),
+                'under_review' => (int) ($statusCounts['under_review'] ?? 0),
                 'completed' => (int) ($statusCounts['completed'] ?? 0),
+                'awaiting_admin_approval' => (int) ($statusCounts['awaiting_admin_approval'] ?? 0),
             ],
             'filters' => [
                 'statuses' => Task::STATUSES,
@@ -103,6 +104,8 @@ class TaskController extends ApiController
             'workflow_instructions' => $task->workflow_instructions,
             'coding_example' => $task->coding_example,
             'submission_description' => $task->submission_description,
+            'submission_link' => $task->submission_link,
+            'submission_files' => $task->submissionFiles(),
             'revision_feedback' => $task->revision_feedback,
             'company' => $task->company ? [
                 'id' => $task->company->id,

@@ -6,9 +6,12 @@ use App\Http\Controllers\Api\ApiController;
 use App\Models\Application;
 use App\Models\Payment;
 use App\Models\User;
+use App\Notifications\TaskBridgeNotification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 /**
  * Company accounts (role = company), whatever their approval status.
@@ -84,6 +87,97 @@ class CompanyController extends ApiController
         ]));
     }
 
+    /** The admin adds a new company. Companies added by the admin are approved right away. */
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate($this->rules(null), $this->messages());
+
+        $company = new User();
+        $this->fill($company, $data);
+        $company->password = $data['password']; // hashed by the model
+        $company->role = User::ROLE_COMPANY;
+
+        if ($request->hasFile('company_logo')) {
+            $company->company_logo = $request->file('company_logo')->store('company-logos', 'public');
+        }
+
+        $company->save();
+
+        return $this->success(['company' => $this->row($company->loadCount('tasks')), 'stats' => $this->stats()], 'Company added successfully.', 201);
+    }
+
+    /** The admin edits a company's information. The password is optional here. */
+    public function update(Request $request, int $id): JsonResponse
+    {
+        $company = User::companies()->findOrFail($id);
+        $data = $request->validate($this->rules($company->id), $this->messages());
+
+        $this->fill($company, $data);
+
+        if (! empty($data['password'])) {
+            $company->password = $data['password'];
+        }
+
+        if ($request->hasFile('company_logo')) {
+            if ($company->company_logo) {
+                Storage::disk('public')->delete($company->company_logo);
+            }
+            $company->company_logo = $request->file('company_logo')->store('company-logos', 'public');
+        }
+
+        $company->save();
+
+        if ($company->status === User::STATUS_SUSPENDED) {
+            $company->revokeAccess();
+        }
+
+        return $this->success(['company' => $this->row($company->loadCount('tasks')), 'stats' => $this->stats()], 'Company updated successfully.');
+    }
+
+    /** Copies the form values onto the company account. */
+    private function fill(User $company, array $data): void
+    {
+        $company->first_name = $data['first_name'];
+        $company->last_name = $data['last_name'];
+        $company->name = trim($data['first_name'].' '.$data['last_name']);
+        $company->email = strtolower($data['email']);
+        $company->phone = $data['phone'];
+        $company->company_name = $data['company_name'];
+        $company->company_industry = $data['company_industry'];
+        $company->company_website = $data['company_website'] ?? null;
+        $company->company_description = $data['company_description'];
+        $company->approval_status = $data['approval_status'];
+        $company->status = $data['status'];
+    }
+
+    /** Validation rules for adding ($id = null) and editing a company. */
+    private function rules(?int $id): array
+    {
+        return [
+            'company_name' => ['required', 'string', 'max:255'],
+            'company_industry' => ['required', 'string', 'max:150'],
+            'company_website' => ['nullable', 'url:http,https', 'max:255'],
+            'company_description' => ['required', 'string', 'min:20', 'max:2000'],
+            'company_logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'first_name' => ['required', 'string', 'max:100'],
+            'last_name' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($id)],
+            'phone' => ['required', 'string', 'max:30', 'regex:/^[0-9+\-\s()]{7,30}$/'],
+            'approval_status' => ['required', Rule::in(['pending', 'approved', 'rejected'])],
+            'status' => ['required', Rule::in(['active', 'suspended'])],
+            'password' => [$id ? 'nullable' : 'required', Password::min(8)->letters()->numbers()],
+        ];
+    }
+
+    private function messages(): array
+    {
+        return [
+            'phone.regex' => 'Please enter a valid phone number.',
+            'email.unique' => 'This email is already used by another account.',
+            'company_description.min' => 'The company description must be at least 20 characters.',
+        ];
+    }
+
     /** Approve or reject a company. Takes effect immediately (checked on every request). */
     public function updateApproval(Request $request, int $id): JsonResponse
     {
@@ -95,6 +189,13 @@ class CompanyController extends ApiController
         }
 
         $company->update(['approval_status' => $data['approval_status']]);
+
+        // Tell the company about the decision.
+        if ($data['approval_status'] === 'approved') {
+            $company->notify(new TaskBridgeNotification('company_approved', 'Your company is approved', 'You can now publish tasks on TaskBridge.', '/company/tasks?action=create'));
+        } else {
+            $company->notify(new TaskBridgeNotification('company_rejected', 'Registration not approved', 'Your company registration was not approved by the TaskBridge team.', null));
+        }
 
         $message = $data['approval_status'] === 'approved'
             ? 'Company approved. It can now publish tasks.'

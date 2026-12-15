@@ -32,7 +32,7 @@ Base URL: `http://127.0.0.1:8000/api` · Format: JSON · Auth: Laravel Sanctum A
 ```
 Common query parameters: `page`, `per_page` (5–50), `search`, `sort`.
 
-**Calling the API from the frontend:** the frontend is a separate folder of HTML/CSS/JS files. After login it stores the returned token and sends it on every request:
+**Calling the API from the frontend:** the frontend is a separate React app (folder `frontend`). After login it stores the returned token and sends it on every request:
 
 ```js
 fetch('http://127.0.0.1:8000/api/admin/members?page=1', {
@@ -40,7 +40,7 @@ fetch('http://127.0.0.1:8000/api/admin/members?page=1', {
 });
 ```
 
-`frontend/assets/js/api.js` does this for you (`TB.api.get / post / put / patch / delete`). CORS is enabled for `/api/*`.
+`frontend/src/api/client.js` does this for you (`api.get / post / put / patch / delete`). CORS is enabled for `/api/*`.
 
 ---
 
@@ -51,7 +51,8 @@ fetch('http://127.0.0.1:8000/api/admin/members?page=1', {
 | GET | `/categories` | Active categories only: `id, name, slug, description, open_tasks_count` |
 | GET | `/commission-rules` | Active rules + server-calculated examples + currency |
 | POST | `/auth/register` | Register a student (`role=member`) or company (`role=company`). Multipart for the optional `company_logo` |
-| POST | `/auth/login` | `email`, `password`, `remember` → `{ token, token_type: "Bearer", expires_at, user }` (token lives 1 day, 30 days with `remember`) |
+| POST | `/auth/login` | `email`, `password`, `remember` → `{ token, token_type: "Bearer", expires_at, user }` (token lives 1 day, 30 days with `remember`). Students and companies only; admins get 403 |
+| POST | `/auth/admin/login` | Same as `/auth/login`, for administrators only (other roles get 403) |
 | POST | `/auth/logout` | Revokes the token used for the request |
 | GET | `/auth/me` | Current user incl. `account_state` (`admin`, `member_active`, `company_pending`, `company_approved`, `company_rejected`) and platform `currency` |
 
@@ -69,22 +70,27 @@ Students are created `active/approved`; companies are created `active/pending`. 
 ### Dashboard
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/admin/overview` | KPIs, growth vs last month, 6-month sparklines, finance totals, pending companies |
-| GET | `/admin/dashboard/charts?range=7d\|30d\|90d\|year` | Financial series, user growth, applications over time, task status, tasks by category, application status, company approvals |
-| GET | `/admin/dashboard/activities` | Latest registrations, tasks, applications, received payments and payouts |
+| GET | `/admin/overview?date_from=YYYY-MM-DD&date_to=YYYY-MM-DD` | Reports for the period: new members, companies and tasks, commission revenue, growth vs the previous period of the same length, sparklines; plus current to-do counts |
+| GET | `/admin/dashboard/charts?date_from=YYYY-MM-DD&date_to=YYYY-MM-DD` | Financial series, applications over time and tasks by category for the period (grouped by day up to 31 days, by week up to 6 months, otherwise by month) |
+
+Without dates, both dashboard endpoints use the last 30 days. An end date before the start date returns 422.
 
 ### Members (role = member)
 | Method | Endpoint | Description |
 |---|---|---|
 | GET | `/admin/members` | Filters: `search` (name/email), `status` (active/suspended), `university`, `sort` (newest/oldest/name) |
+| POST | `/admin/members` | Add a member. Body: `first_name, last_name, email, phone, university?, major?, graduation_year?, bio?, status, password` |
 | GET | `/admin/members/{id}` | Profile, skills, portfolio, applications, assigned/completed tasks, earnings |
+| PUT | `/admin/members/{id}` | Edit a member (same body, `password` optional) |
 | PATCH | `/admin/members/{id}/status` | `{ "status": "suspended" \| "active" }` — suspension revokes all of the member's tokens |
 
 ### Companies (role = company)
 | Method | Endpoint | Description |
 |---|---|---|
 | GET | `/admin/companies` | Filters: `search` (company/email), `industry`, `approval` (pending/approved/rejected), `status`, `sort` |
+| POST | `/admin/companies` | Add a company (form-data). Body: `company_name, company_industry, company_website?, company_description, company_logo?, first_name, last_name, email, phone, approval_status, status, password` |
 | GET | `/admin/companies/{id}` | Details + tasks, completed tasks, applications received, payments made |
+| PUT | `/admin/companies/{id}` | Edit a company (same body, `password` optional; with a logo send POST + `_method=PUT`) |
 | PATCH | `/admin/companies/{id}/approval` | `{ "approval_status": "approved" \| "rejected" }` |
 | PATCH | `/admin/companies/{id}/status` | `{ "status": "suspended" \| "active" }` |
 
@@ -124,8 +130,7 @@ Students are created `active/approved`; companies are created `active/pending`. 
 | GET | `/admin/payments` | Filters: `search` (task/student), `company_id`, `status`, `date_from`, `date_to`, `amount_min`, `amount_max`, `sort` |
 | GET | `/admin/payments/summary` | Cards (gross received, commission revenue, outstanding/completed payouts, pending company payments) + 6-month charts + top companies |
 | GET | `/admin/payments/{id}` | Financial breakdown, applied percentage, timestamps |
-| POST | `/admin/payments/{id}/payout` | Demo payout. Only `received` payments; locks the row, checks the assigned student, sets `paid` + `paid_at`. 409 otherwise |
-| POST | `/admin/payments/{id}/confirm-received` | **Demo only** — simulates the company paying a completed task: stores the current commission and sets `received` + `received_at` |
+| POST | `/admin/payments/{id}/payout` | Sends the student's share with Stripe Connect (a transfer to the student's Stripe account). Only `received` payments and only when the student connected Stripe. The payment becomes `paid`, the task `completed`, the student is notified and the AI adds the task to the portfolio. 409 if not allowed, 503 until Stripe is set up |
 
 ### Settings
 | Method | Endpoint | Description |
@@ -135,3 +140,89 @@ Students are created `active/approved`; companies are created `active/pending`. 
 | PUT | `/admin/settings/password` | `current_password`, `password`, `password_confirmation` — other devices' tokens are revoked |
 | GET | `/admin/settings/commissions` | All rules + examples |
 | PUT | `/admin/settings/commissions` | `{ "rules": [ { "id?", "name", "min_amount", "max_amount|null", "percentage", "is_active" } ] }` — replaces the rule set; validated for gaps/overlaps; affects future payments only |
+
+## Company area
+
+All routes below need a company token (`auth:sanctum`, `active`, `role:company`). Lists accept `?page=` and `?per_page=` and return `{ items, meta }`.
+
+| Method | URL | What it does |
+|---|---|---|
+| GET | `/company/dashboard?date_from=YYYY-MM-DD&date_to=YYYY-MM-DD` | Stats, money totals, charts, completion rate, top members and quick action counts for the dates (default: last 30 days) |
+| GET | `/company/tasks?status=&search=` | The company's tasks + `counts` per status |
+| GET | `/company/tasks/options` | Categories and skills for the new task form |
+| POST | `/company/tasks` | Publish a task (approved companies only, otherwise 403). Body: `title, category_id, description, requirements, expected_deliverables, budget, deadline, estimated_days?, required_skills[]?, required_tools[]?, programming_languages[]?, workflow_instructions?, coding_example?, status (open\|draft)` |
+| GET | `/company/tasks/{id}` | One task (with `can_edit`) |
+| PUT | `/company/tasks/{id}` | Edit a task (same body). 409 unless the task is open/draft and no application was accepted |
+| DELETE | `/company/tasks/{id}` | Delete a task. Same rule as editing (409 otherwise). Students who applied are notified |
+| GET | `/company/applications?status=&task_id=&search=` | Applications to the company's tasks + `counts` |
+| GET | `/company/applications/{id}` | One application |
+| POST | `/company/applications/{id}/accept` | Body `{ feedback? }`. Assigns the student, task becomes `in_progress`, other pending applications are rejected |
+| POST | `/company/applications/{id}/reject` | Body `{ feedback? }` |
+| GET | `/company/reviews?status=submitted\|revision_requested\|completed` | Work sent by students (`submitted` = under review) |
+| GET | `/company/reviews/{taskId}` | Task requirements, the student's work and the AI result |
+| POST | `/company/reviews/{taskId}/analyze` | Google Gemini checks everything the student sent (description, code files, files inside .zip, .docx text, PDF files, images, public GitHub repository) against the requirements and returns a 0-100 score, a check for each requirement and the list of files it read. 503 if `GEMINI_API_KEY` is missing |
+| POST | `/company/reviews/{taskId}/changes` | Body `{ feedback }` (min 10 chars). Task becomes `revision_requested` |
+| POST | `/company/reviews/{taskId}/pay` | Returns `{ checkout_url }`, a Stripe Checkout page. 503 if `STRIPE_SECRET` is missing |
+| GET | `/company/payments?status=paid\|awaiting_payment\|in_progress` | Tasks with their amount and payment status + `summary` totals |
+| POST | `/company/payments/confirm` | Body `{ session_id }`. Checks the Stripe session, completes the task and saves the payment (safe to call twice) |
+| GET / PUT | `/company/account` | Company details. PUT is form-data (`logo` file, `remove_logo`), sent as POST + `_method=PUT` |
+| PUT | `/company/account/password` | Body `{ current_password, password, password_confirmation }` |
+
+## Task statuses (the same in the database, the API and the website)
+
+| Status | Meaning |
+|---|---|
+| `draft` | The company saved the task but did not publish it |
+| `open` | Published, students can apply |
+| `in_progress` | The company accepted a student, the student is working |
+| `under_review` | The student sent the work, the company is checking it |
+| `changes_requested` | The company sent the work back to the student |
+| `awaiting_admin_approval` | The company approved the work and paid with Stripe (the money is in the admin account) |
+| `completed` | The admin sent the student's share with Stripe Connect |
+| `cancelled` | The task was stopped |
+
+## Public tasks and portfolios (no login)
+
+| Method | URL | What it does |
+|---|---|---|
+| GET | `/tasks?search=&category_id=&skill=&sort=newest\|oldest&page=` | Open tasks from all companies (9 per page) |
+| GET | `/tasks/filters` | Categories and skills for the filters |
+| GET | `/tasks/{slug}` | One open task |
+| GET | `/portfolios/{slug}` | A student's public portfolio |
+
+## Member (student) area
+
+Needs a member token (`auth:sanctum`, `active`, `role:member`).
+
+| Method | URL | What it does |
+|---|---|---|
+| GET | `/member/dashboard` | Active tasks, completion %, applications by status, next deadline, money (earned / waiting admin / under review), 3 matching tasks (AI) and the portfolio |
+| GET | `/member/tasks?status=` | My active tasks (`in_progress`, `changes_requested`, `under_review`) with the time left |
+| GET | `/member/tasks/{id}` | One of my tasks with everything about it and the saved AI plan |
+| POST | `/member/tasks/{id}/plan` | The AI makes a plan (steps + schedule by days or hours). Saved in `tasks.student_plan` |
+| POST | `/member/tasks/{id}/submit` | Form-data: `submission_description`, `submission_link?`, `files[]?` (up to 10 files, 20 MB each). Task becomes `under_review`, the company is notified |
+| GET | `/member/apply/{taskId}` | The apply form: the task, my saved information and my portfolio |
+| POST | `/member/applications` | `{ task_id, cover_letter, proposed_solution, extra_links[] }`. The company is notified |
+| GET | `/member/applications?status=` | My applications + `counts` |
+| PUT | `/member/applications/{id}` | Edit (only `pending`). The company is notified |
+| DELETE | `/member/applications/{id}` | Delete (only `pending`). The company is notified |
+| GET / PUT | `/member/profile` | My information and skills (PUT is form-data because of `avatar`) |
+| PUT | `/member/profile/password` | `{ current_password, password, password_confirmation }` |
+| GET | `/member/payments` | Money for my tasks (`received` = waiting for the admin, `paid` = sent to me) + `summary` |
+| POST | `/member/payout/connect` | Creates my Stripe Connect account and returns `{ url }` of the Stripe setup page |
+| GET | `/member/payout/status` | `{ stripe_enabled, connected, ready }` |
+| POST | `/member/payout/dashboard` | `{ url }` of my Stripe dashboard |
+| GET / PUT | `/member/portfolio` | My portfolio (headline, summary, skills, links, projects). The AI adds a project every time a task becomes `completed` |
+
+## Notifications (any signed-in user)
+
+| Method | URL | What it does |
+|---|---|---|
+| GET | `/notifications?filter=unread` | List + `unread_count` |
+| GET | `/notifications/unread-count` | Number shown on the bell |
+| PATCH | `/notifications/{id}/read` | Mark one as read |
+| POST | `/notifications/read-all` | Mark all as read |
+
+## Stripe webhook
+
+`POST /stripe/webhook` is called by Stripe (no token). The `Stripe-Signature` header is checked with `STRIPE_WEBHOOK_SECRET`. On `checkout.session.completed` the task is completed, the same as `/company/payments/confirm`.

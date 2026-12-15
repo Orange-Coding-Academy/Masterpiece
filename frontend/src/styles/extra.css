@@ -1,0 +1,32 @@
+/* Small styles for the new parts (forms, file list, AI checks). */
+
+.table-message { text-align: center; padding: 40px 16px; color: var(--muted); }
+.table-message.error { color: var(--danger); }
+
+.form-section { margin: 8px 0 -4px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+
+.choice-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.choice { display: flex; gap: 10px; align-items: flex-start; padding: 14px; border: 1px solid var(--border); border-radius: 12px; cursor: pointer; }
+.choice.active { border-color: var(--purple); background: var(--purple-soft); }
+.choice span { display: flex; flex-direction: column; gap: 2px; }
+.choice small { color: var(--muted); }
+
+.textarea.mono, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+
+.file-list { display: grid; gap: 8px; }
+.file-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; color: var(--text); text-decoration: none; word-break: break-all; }
+.file-item:hover { background: var(--canvas); }
+.file-item span { flex: 1; }
+
+.ai-checks { margin: 16px 0; display: grid; gap: 8px; }
+.ai-checks h4 { font-size: 13px; }
+.ai-check { padding: 10px 12px; border-radius: 10px; background: var(--canvas); }
+.ai-check-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.ai-check-top strong { font-size: 13px; }
+.ai-check p { margin-top: 4px; font-size: 12.5px; }
+
+.mb-8 { margin-bottom: 8px; }
+
+@media (max-width: 640px) {
+  .choice-row { grid-template-columns: 1fr; }
+}

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Exceptions\PayoutUnavailableException;
 use App\Http\Controllers\Api\ApiController;
 use App\Models\Payment;
 use App\Models\Setting;
@@ -168,6 +169,7 @@ class PaymentController extends ApiController
         return $this->success(array_merge($this->row($payment), [
             'applied_rule_name' => $currentRule,
             'stripe_payment_intent_id' => $payment->stripe_payment_intent_id,
+            'stripe_transfer_id' => $payment->stripe_transfer_id,
             'updated_at' => $this->iso($payment->updated_at),
             'task' => $payment->task ? [
                 'id' => $payment->task->id,
@@ -187,55 +189,14 @@ class PaymentController extends ApiController
                 'name' => $payment->student->fullName(),
                 'email' => $payment->student->email,
                 'university' => $payment->student->university,
+                // The student must connect a Stripe account before the admin can pay.
+                'has_payout_account' => (bool) $payment->student->stripe_account_id,
             ] : null,
         ]));
     }
 
     /**
-     * DEMO ONLY — simulates the company paying for a completed task.
-     * In production this step is triggered by a verified payment-provider event
-     * (e.g. a Stripe "payment_intent.succeeded" webhook), not by the admin.
-     * The commission is calculated and stored here, so later rule changes never
-     * alter this payment.
-     */
-    public function confirmReceived(int $id, CommissionCalculator $calculator): JsonResponse
-    {
-        try {
-            $payment = DB::transaction(function () use ($id, $calculator) {
-                $payment = Payment::with('task')->lockForUpdate()->findOrFail($id);
-
-                if ($payment->status !== Payment::STATUS_PENDING) {
-                    throw new RuntimeException('Only pending payments can be marked as received.');
-                }
-                if (! $payment->task || $payment->task->status !== 'completed') {
-                    throw new RuntimeException('The company can only pay for a task whose work has been accepted (completed).');
-                }
-
-                $amounts = $calculator->calculate($payment->task->budget);
-
-                $payment->update([
-                    'gross_amount' => $amounts['gross_amount'],
-                    'commission_percentage' => $amounts['commission_percentage'],
-                    'commission_amount' => $amounts['commission_amount'],
-                    'student_amount' => $amounts['student_amount'],
-                    'status' => Payment::STATUS_RECEIVED,
-                    'received_at' => now(),
-                ]);
-
-                return $payment;
-            });
-        } catch (RuntimeException $e) {
-            return $this->error($e->getMessage(), 409);
-        }
-
-        return $this->success([
-            'payment' => $this->row($payment->fresh(['task', 'company', 'student'])),
-            'demo' => true,
-        ], 'Demo: company payment marked as received. No real money was charged.');
-    }
-
-    /**
-     * Pays the student's share of a received payment (demo payout in Phase 1).
+     * Pays the student's share of a received payment through the payment provider.
      * Row locking inside a transaction guarantees a payment can never be paid twice,
      * even if the button is clicked twice or two admins act at the same time.
      */
@@ -268,14 +229,19 @@ class PaymentController extends ApiController
 
                 return [$payment, $result];
             });
+        } catch (PayoutUnavailableException $e) {
+            return $this->error($e->getMessage(), 503);
         } catch (RuntimeException $e) {
             return $this->error($e->getMessage(), 409);
         }
 
+        // Complete the task, notify the student and update the portfolio.
+        $payouts->afterPayout($payment->fresh(['task', 'student']));
+
         return $this->success([
             'payment' => $this->row($payment->fresh(['task', 'company', 'student'])),
             'payout' => $result,
-        ], $result['demo'] ? 'Demo payout completed: '.$result['message'] : 'Payout completed.');
+        ], 'The money was sent to the student.');
     }
 
     private function row(Payment $p): array
@@ -295,7 +261,6 @@ class PaymentController extends ApiController
             'paid_at' => $this->iso($p->paid_at),
             'created_at' => $this->iso($p->created_at),
             'can_payout' => $p->status === Payment::STATUS_RECEIVED,
-            'can_confirm' => $p->status === Payment::STATUS_PENDING,
         ];
     }
 }

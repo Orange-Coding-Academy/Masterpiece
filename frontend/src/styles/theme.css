@@ -1,0 +1,72 @@
+/* ==========================================================================
+   Dark mode
+   The theme button puts data-theme="dark" on <html>. Then these colors are used
+   instead of the light ones, so every page changes at the same time.
+   ========================================================================== */
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+
+  --surface: #12172A;
+  --canvas: #0A0E1C;
+  --text: #ECEEF6;
+  --body: #A9AFC4;
+  --muted: #7E859E;
+  --border: #262D45;
+  --neutral-soft: #1C2238;
+
+  --purple-soft: rgba(139, 92, 246, 0.18);
+  --lime-soft: rgba(215, 255, 100, 0.12);
+  --success: #A6E35A;
+  --success-soft: rgba(166, 227, 90, 0.13);
+  --warning: #FFC15E;
+  --warning-soft: rgba(255, 193, 94, 0.13);
+  --danger: #FF7A80;
+  --danger-soft: rgba(255, 122, 128, 0.13);
+  --info: #B9A2FF;
+  --info-soft: rgba(139, 92, 246, 0.18);
+
+  /* "midnight" is used for dark buttons and dark cards. In dark mode it is a bit lighter
+     than the page, so these parts are still visible. */
+  --midnight: #232A45;
+  --midnight-line: rgba(217, 204, 255, 0.14);
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 8px 24px -8px rgba(0, 0, 0, 0.6);
+}
+
+/* The parts that must stay very dark */
+html[data-theme='dark'] .sidebar,
+html[data-theme='dark'] .site-nav,
+html[data-theme='dark'] .hero,
+html[data-theme='dark'] .auth-visual,
+html[data-theme='dark'] .page-admin-login,
+html[data-theme='dark'] .site-footer {
+  background-color: #060C20;
+}
+
+html[data-theme='dark'] body { background: var(--canvas); color: var(--body); }
+html[data-theme='dark'] .admin-header { background: rgba(18, 23, 42, 0.92); }
+html[data-theme='dark'] img.logo-img { filter: none; }
+
+/* Buttons: keep the text readable when the mouse is on them or they are clicked */
+html[data-theme='dark'] .btn-outline:hover,
+html[data-theme='dark'] .btn-outline:focus-visible,
+html[data-theme='dark'] .btn-outline:active { --btn-bg: var(--neutral-soft); --btn-bd: #3A4263; --btn-fg: #fff; }
+html[data-theme='dark'] .btn-dark:hover { --btn-bg: #2F3758; }
+html[data-theme='dark'] .btn-ghost:hover { --btn-fg: #fff; }
+
+/* The theme button */
+.theme-btn {
+  width: 40px; height: 40px; border-radius: 10px; display: inline-grid; place-items: center;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer;
+  transition: transform .2s, background .2s;
+}
+.theme-btn:hover { transform: rotate(-12deg); }
+.theme-btn.on-dark { border-color: var(--midnight-line); background: rgba(255, 255, 255, 0.06); color: #fff; }
+
+/* Smooth change between the two themes */
+html.theme-changing *, html.theme-changing *::before, html.theme-changing *::after {
+  transition: background-color .35s ease, border-color .35s ease, color .35s ease !important;
+}
+html[data-theme='dark'] .pf-link:hover { color: var(--lilac); border-color: var(--lilac); }

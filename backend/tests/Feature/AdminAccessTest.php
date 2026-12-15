@@ -37,11 +37,8 @@ class AdminAccessTest extends TestCase
     {
         $admin = User::factory()->create(['role' => 'admin']);
 
-        $this->actingAs($admin)->getJson('/api/admin/overview')->assertOk()->assertJsonStructure(['data' => ['members', 'companies', 'tasks', 'finance']]);
-        foreach (['7d', '30d', '90d', 'year'] as $range) {
-            $this->actingAs($admin)->getJson('/api/admin/dashboard/charts?range='.$range)->assertOk()->assertJsonStructure(['data' => ['labels', 'financial', 'task_status']]);
-        }
-        $this->actingAs($admin)->getJson('/api/admin/dashboard/activities')->assertOk();
+        $this->actingAs($admin)->getJson('/api/admin/overview')->assertOk()->assertJsonStructure(['data' => ['period', 'members', 'companies', 'tasks', 'finance', 'todo']]);
+        $this->actingAs($admin)->getJson('/api/admin/dashboard/charts')->assertOk()->assertJsonStructure(['data' => ['period', 'labels', 'financial', 'applications_over_time', 'tasks_by_category']]);
     }
 
     public function test_member_can_read_own_account_state(): void

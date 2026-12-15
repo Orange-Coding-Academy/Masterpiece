@@ -13,7 +13,12 @@ class Application extends Model
 {
     public const STATUSES = ['pending', 'accepted', 'rejected'];
 
-    protected $fillable = ['task_id', 'student_id', 'cover_letter', 'proposed_solution', 'status', 'company_feedback'];
+    protected $fillable = ['task_id', 'student_id', 'cover_letter', 'proposed_solution', 'extra_links', 'status', 'company_feedback'];
+
+    protected function casts(): array
+    {
+        return ['extra_links' => 'array'];
+    }
 
     public function task(): BelongsTo
     {

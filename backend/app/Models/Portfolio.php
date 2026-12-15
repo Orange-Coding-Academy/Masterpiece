@@ -7,13 +7,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Portfolio extends Model
 {
-    protected $fillable = ['student_id', 'professional_summary', 'skills', 'completed_projects'];
+    protected $fillable = ['student_id', 'headline', 'professional_summary', 'skills', 'completed_projects', 'links'];
 
     protected function casts(): array
     {
         return [
             'skills' => 'array',
             'completed_projects' => 'array',
+            'links' => 'array',
         ];
     }
 

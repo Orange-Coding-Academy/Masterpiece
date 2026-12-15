@@ -25,8 +25,8 @@ class Payment extends Model
 
     protected $fillable = [
         'task_id', 'company_id', 'student_id', 'gross_amount', 'commission_percentage',
-        'commission_amount', 'student_amount', 'stripe_payment_intent_id', 'status',
-        'received_at', 'paid_at',
+        'commission_amount', 'student_amount', 'stripe_payment_intent_id', 'stripe_checkout_session_id', 'status',
+        'received_at', 'paid_at', 'stripe_charge_id', 'stripe_transfer_id',
     ];
 
     protected function casts(): array

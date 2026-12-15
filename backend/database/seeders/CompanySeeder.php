@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Hash;
 
 /**
  * 20 fictional companies: 14 approved (1 of them suspended), 4 pending, 2 rejected.
- * All names are invented for the demo — no real partnerships are implied.
+ * Company names are fictional; no real partnerships are implied.
  */
 class CompanySeeder extends Seeder
 {
@@ -17,12 +17,28 @@ class CompanySeeder extends Seeder
         ['Nabd Digital', 'Software Development', 'Rami', 'Haddad', 'approved', 'active'],
         ['Petra Code Studio', 'Software Development', 'Maya', 'Khoury', 'approved', 'active'],
         ['Zaytoon Media', 'Marketing & Advertising', 'Kareem', 'Nimri', 'approved', 'active'],
-     
+        ['Wadi Analytics', 'Data & Analytics', 'Hind', 'Sabbagh', 'approved', 'active'],
+        ['Qamar Creative', 'Design Agency', 'Tamer', 'Ghanem', 'approved', 'active'],
+        ['Naseej Pay', 'Financial Technology', 'Lubna', 'Hijazi', 'approved', 'active'],
+        ['Sanad Learning', 'Education Technology', 'Fadi', 'Awad', 'approved', 'active'],
+        ['Rawabi Care', 'Healthcare', 'Nisreen', 'Kanaan', 'approved', 'active'],
+        ['Jasmine Market', 'E-commerce', 'Samer', 'Hourani', 'approved', 'active'],
+        ['Aqaba Shores Travel', 'Tourism & Hospitality', 'Rasha', 'Daoud', 'approved', 'active'],
+        ['Dar Al Kalima', 'Publishing', 'Waleed', 'Shahin', 'approved', 'active'],
+        ['Falak Mobility', 'Transportation', 'Nadine', 'Karam', 'approved', 'active'],
+        ['Marj Foods', 'Food & Beverage', 'Issa', 'Halaseh', 'approved', 'active'],
+        ['Lumen Spaces', 'Architecture', 'Ghada', 'Qubain', 'approved', 'suspended'],
+        ['Orbit Commerce', 'E-commerce', 'Hazem', 'Fakhoury', 'pending', 'active'],
+        ['Najma Insights', 'Consulting', 'Ola', 'Barakat', 'pending', 'active'],
+        ['Sahel Logistics', 'Logistics', 'Murad', 'Atallah', 'pending', 'active'],
+        ['Bayt Al Fann', 'Arts & Culture', 'Salma', 'Nabulsi', 'pending', 'active'],
+        ['QuickLead Promotions', 'Marketing & Advertising', 'Adel', 'Sawalha', 'rejected', 'active'],
+        ['Fast Grades Hub', 'Education Services', 'Majed', 'Tarawneh', 'rejected', 'active'],
     ];
 
     public function run(): void
     {
-        $password = Hash::make(env('SEED_DEMO_PASSWORD', 'Password@123'));
+        $password = Hash::make(env('SEED_USER_PASSWORD', 'Password@123'));
 
         foreach (self::COMPANIES as $i => [$company, $industry, $first, $last, $approval, $status]) {
             $slug = strtolower(preg_replace('/[^A-Za-z0-9]+/', '-', $company));

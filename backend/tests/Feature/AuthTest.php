@@ -21,7 +21,7 @@ class AuthTest extends TestCase
     {
         User::factory()->create(['email' => 'admin@test.com', 'role' => 'admin']);
 
-        $this->spa()->postJson('/api/auth/login', ['email' => 'admin@test.com', 'password' => 'password'])
+        $this->spa()->postJson('/api/auth/admin/login', ['email' => 'admin@test.com', 'password' => 'password'])
             ->assertOk()
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.user.role', 'admin')
@@ -31,11 +31,23 @@ class AuthTest extends TestCase
         $this->assertSame(1, User::first()->tokens()->count());
     }
 
+    public function test_admin_and_user_login_pages_are_separate(): void
+    {
+        User::factory()->create(['email' => 'admin@test.com', 'role' => 'admin']);
+        User::factory()->create(['email' => 'member@test.com', 'role' => 'member']);
+
+        $this->spa()->postJson('/api/auth/login', ['email' => 'admin@test.com', 'password' => 'password'])->assertForbidden();
+        $this->spa()->postJson('/api/auth/admin/login', ['email' => 'member@test.com', 'password' => 'password'])->assertForbidden();
+        $this->spa()->postJson('/api/auth/login', ['email' => 'member@test.com', 'password' => 'password'])->assertOk();
+
+        $this->assertSame(1, \Laravel\Sanctum\PersonalAccessToken::count());
+    }
+
     public function test_invalid_credentials_return_a_validation_error(): void
     {
         User::factory()->create(['email' => 'admin@test.com', 'role' => 'admin']);
 
-        $this->spa()->postJson('/api/auth/login', ['email' => 'admin@test.com', 'password' => 'wrong-password'])
+        $this->spa()->postJson('/api/auth/admin/login', ['email' => 'admin@test.com', 'password' => 'wrong-password'])
             ->assertStatus(422)
             ->assertJsonPath('success', false)
             ->assertJsonStructure(['errors' => ['email']]);
@@ -46,7 +58,7 @@ class AuthTest extends TestCase
     public function test_token_gives_access_and_logout_revokes_it(): void
     {
         User::factory()->create(['email' => 'admin@test.com', 'role' => 'admin']);
-        $token = $this->postJson('/api/auth/login', ['email' => 'admin@test.com', 'password' => 'password'])->json('data.token');
+        $token = $this->postJson('/api/auth/admin/login', ['email' => 'admin@test.com', 'password' => 'password'])->json('data.token');
 
         $this->withToken($token)->getJson('/api/auth/me')->assertOk()->assertJsonPath('data.role', 'admin');
         $this->withToken($token)->getJson('/api/admin/overview')->assertOk();

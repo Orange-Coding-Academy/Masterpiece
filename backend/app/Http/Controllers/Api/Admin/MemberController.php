@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 /**
  * Members = students and recent graduates (role = member).
@@ -91,6 +92,87 @@ class MemberController extends ApiController
                 'id' => $t->id, 'title' => $t->title, 'status' => $t->status, 'budget' => $t->budget,
             ]),
         ]));
+    }
+
+    /** The admin adds a new member (student or graduate). */
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate($this->rules(null), $this->messages());
+
+        $member = new User();
+        $member->first_name = $data['first_name'];
+        $member->last_name = $data['last_name'];
+        $member->name = trim($data['first_name'].' '.$data['last_name']);
+        $member->email = strtolower($data['email']);
+        $member->phone = $data['phone'];
+        $member->university = $data['university'] ?? null;
+        $member->major = $data['major'] ?? null;
+        $member->graduation_year = $data['graduation_year'] ?? null;
+        $member->bio = $data['bio'] ?? null;
+        $member->password = $data['password']; // hashed by the model
+        $member->role = User::ROLE_MEMBER;
+        $member->status = $data['status'];
+        $member->approval_status = User::APPROVAL_APPROVED;
+        $member->save();
+
+        return $this->success(['member' => $this->row($member), 'stats' => $this->stats()], 'Member added successfully.', 201);
+    }
+
+    /** The admin edits a member's information. The password is optional here. */
+    public function update(Request $request, int $id): JsonResponse
+    {
+        $member = User::members()->findOrFail($id);
+        $data = $request->validate($this->rules($member->id), $this->messages());
+
+        $member->first_name = $data['first_name'];
+        $member->last_name = $data['last_name'];
+        $member->name = trim($data['first_name'].' '.$data['last_name']);
+        $member->email = strtolower($data['email']);
+        $member->phone = $data['phone'];
+        $member->university = $data['university'] ?? null;
+        $member->major = $data['major'] ?? null;
+        $member->graduation_year = $data['graduation_year'] ?? null;
+        $member->bio = $data['bio'] ?? null;
+        $member->status = $data['status'];
+
+        if (! empty($data['password'])) {
+            $member->password = $data['password'];
+        }
+
+        $member->save();
+
+        // A suspended member is signed out right away.
+        if ($member->status === User::STATUS_SUSPENDED) {
+            $member->revokeAccess();
+        }
+
+        return $this->success(['member' => $this->row($member), 'stats' => $this->stats()], 'Member updated successfully.');
+    }
+
+    /** Validation rules for adding ($id = null) and editing a member. */
+    private function rules(?int $id): array
+    {
+        return [
+            'first_name' => ['required', 'string', 'max:100'],
+            'last_name' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($id)],
+            'phone' => ['required', 'string', 'max:30', 'regex:/^[0-9+\-\s()]{7,30}$/'],
+            'university' => ['nullable', 'string', 'max:255'],
+            'major' => ['nullable', 'string', 'max:255'],
+            'graduation_year' => ['nullable', 'integer', 'min:1980', 'max:'.(now()->year + 8)],
+            'bio' => ['nullable', 'string', 'max:2000'],
+            'status' => ['required', Rule::in(['active', 'suspended'])],
+            // Required when adding, optional when editing.
+            'password' => [$id ? 'nullable' : 'required', Password::min(8)->letters()->numbers()],
+        ];
+    }
+
+    private function messages(): array
+    {
+        return [
+            'phone.regex' => 'Please enter a valid phone number.',
+            'email.unique' => 'This email is already used by another account.',
+        ];
     }
 
     /** Suspend or reactivate a member. Members are never deleted. */

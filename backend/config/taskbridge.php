@@ -9,12 +9,9 @@ return [
     'currency' => env('TASKBRIDGE_CURRENCY', 'JOD'),
 
     /*
-    | Student payout processing.
-    | "demo" = simulated payout: the database state changes exactly like a real
-    | payout, but NO money moves. Every response is labelled as a demo.
-    | A real driver (e.g. Stripe Connect transfers) can be added in PayoutService.
+    | Address of the React website. Stripe sends the company back here after paying.
     */
-    'payout_driver' => env('TASKBRIDGE_PAYOUT_DRIVER', 'demo'),
+    'frontend_url' => rtrim(env('FRONTEND_URL', 'http://localhost:5173'), '/'),
 
     /*
     | Development administrator created by the AdminSeeder (never in production

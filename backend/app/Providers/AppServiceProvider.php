@@ -31,5 +31,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('register', function (Request $request) {
             return Limit::perMinute(10)->by($request->ip());
         });
+
+        // AI reviews: 5 per minute per company, to stay inside the free AI limits.
+        RateLimiter::for('ai-review', function (Request $request) {
+            return Limit::perMinute(5)->by('ai|'.$request->user()?->id);
+        });
     }
 }

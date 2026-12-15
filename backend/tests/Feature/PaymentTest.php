@@ -7,6 +7,7 @@ use App\Models\Payment;
 use App\Models\Task;
 use App\Models\User;
 use App\Services\CommissionCalculator;
+use App\Services\PayoutService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -30,7 +31,7 @@ class PaymentTest extends TestCase
         $student = User::factory()->create(['role' => 'member']);
         $task = Task::create([
             'company_id' => $company->id, 'assigned_student_id' => $student->id, 'title' => 'Task', 'slug' => 'task-'.uniqid(),
-            'description' => 'D', 'budget' => $budget, 'status' => 'completed',
+            'description' => 'D', 'budget' => $budget, 'status' => 'awaiting_admin_approval',
         ]);
         $amounts = app(CommissionCalculator::class)->calculate($budget);
 
@@ -66,13 +67,42 @@ class PaymentTest extends TestCase
         $this->assertNull($payment->fresh()->paid_at);
     }
 
-    public function test_demo_payout_updates_the_payment_and_prevents_duplicates(): void
+    /** Stands in for the payment provider so the payout flow can be tested. */
+    private function fakeProvider(): void
+    {
+        $this->app->instance(PayoutService::class, new class(app(\App\Services\StripeService::class), app(\App\Services\PortfolioService::class)) extends PayoutService
+        {
+            public function isAvailable(): bool
+            {
+                return true;
+            }
+
+            public function send(\App\Models\Payment $payment): array
+            {
+                return ['reference' => 'TEST-'.$payment->id];
+            }
+        });
+    }
+
+    public function test_payout_is_refused_until_the_payment_provider_is_connected(): void
     {
         $payment = $this->payment('received');
 
         $this->actingAs($this->admin)->postJson("/api/admin/payments/{$payment->id}/payout")
+            ->assertStatus(503)
+            ->assertJsonPath('success', false);
+        $this->assertSame('received', $payment->fresh()->status);
+        $this->assertNull($payment->fresh()->paid_at);
+    }
+
+    public function test_payout_updates_the_payment_and_prevents_duplicates(): void
+    {
+        $this->fakeProvider();
+        $payment = $this->payment('received');
+
+        $this->actingAs($this->admin)->postJson("/api/admin/payments/{$payment->id}/payout")
             ->assertOk()
-            ->assertJsonPath('data.payout.demo', true)
+            ->assertJsonPath('data.payout.reference', 'TEST-'.$payment->id)
             ->assertJsonPath('data.payment.status', 'paid');
 
         $fresh = $payment->fresh();
@@ -80,11 +110,17 @@ class PaymentTest extends TestCase
         $this->assertNotNull($fresh->paid_at);
         $this->assertSame('90.00', $fresh->student_amount); // stored amount used
 
+        // The task is completed, the student is notified and the task is in the portfolio.
+        $this->assertSame('completed', $fresh->task->status);
+        $this->assertSame(1, $fresh->student->notifications()->where('data->kind', 'payout_sent')->count());
+        $this->assertSame('Task', $fresh->student->portfolio->completed_projects[0]['title']);
+
         $this->actingAs($this->admin)->postJson("/api/admin/payments/{$payment->id}/payout")->assertStatus(409);
     }
 
     public function test_payout_requires_the_assigned_student(): void
     {
+        $this->fakeProvider();
         $payment = $this->payment('received');
         $payment->task->update(['assigned_student_id' => User::factory()->create(['role' => 'member'])->id]);
 
@@ -93,6 +129,7 @@ class PaymentTest extends TestCase
 
     public function test_financial_summary_counts_only_commission_as_revenue(): void
     {
+        $this->fakeProvider();
         $this->payment('received', 100);   // commission 10
         $paid = $this->payment('received', 40); // commission 6
         $this->actingAs($this->admin)->postJson("/api/admin/payments/{$paid->id}/payout")->assertOk();
@@ -120,11 +157,8 @@ class PaymentTest extends TestCase
         $this->assertSame('15.00', $fresh->commission_percentage);
         $this->assertSame('6.00', $fresh->commission_amount);
 
-        // New confirmations use the new rule.
-        $pending = $this->payment('pending', 40);
-        $this->actingAs($this->admin)->postJson("/api/admin/payments/{$pending->id}/confirm-received")->assertOk();
-        $this->assertSame('8.00', $pending->fresh()->commission_amount);
-        $this->assertNotNull($pending->fresh()->received_at);
+        // New calculations use the new rule.
+        $this->assertSame('8.00', app(CommissionCalculator::class)->calculate('40.00')['commission_amount']);
     }
 
     public function test_invalid_or_overlapping_commission_rules_are_rejected(): void

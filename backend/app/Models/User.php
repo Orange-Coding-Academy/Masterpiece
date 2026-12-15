@@ -67,6 +67,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'stripe_account_id',
     ];
 
     protected function casts(): array

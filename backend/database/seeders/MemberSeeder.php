@@ -9,16 +9,22 @@ use Illuminate\Support\Str;
 
 /**
  * 60 students / recent graduates (role = member). 6 of them are suspended.
- * Demo password for every seeded member and company: SEED_DEMO_PASSWORD (default Password@123).
+ * Password for every seeded member and company: SEED_USER_PASSWORD (default Password@123).
  */
 class MemberSeeder extends Seeder
 {
     public const FIRST_NAMES = [
         'Lina', 'Omar', 'Sara', 'Yazan', 'Rama', 'Hamza', 'Dana', 'Zaid', 'Leen', 'Ahmad',
+        'Noor', 'Tareq', 'Hala', 'Mohammad', 'Jana', 'Laith', 'Rahaf', 'Khaled', 'Tala', 'Saif',
+        'Aseel', 'Mustafa', 'Farah', 'Anas', 'Shahd', 'Faris', 'Reem', 'Bilal', 'Malak', 'Yousef',
+        'Raghad', 'Ibrahim', 'Ruba', 'Hasan', 'Sondos', 'Majd', 'Haya', 'Qusai', 'Lara', 'Amer',
+        'Bayan', 'Odai', 'Nada', 'Rakan', 'Joud', 'Mahmoud', 'Yara', 'Basel', 'Dima', 'Ali',
+        'Rawan', 'Suhaib', 'Aya', 'Mahdi', 'Tasneem', 'Osama', 'Hiba', 'Ammar', 'Sama', 'Ayman',
     ];
 
     public const LAST_NAMES = [
         'Haddad', 'Khalil', 'Nasser', 'Saleh', 'Masri', 'Qasem', 'Odeh', 'Hamdan', 'Shami', 'Zoubi',
+        'Abbadi', 'Tamimi', 'Rawashdeh', 'Smadi', 'Bataineh', 'Khatib', 'Darwish', 'Jaber', 'Momani', 'Azzam',
     ];
 
     public const UNIVERSITIES = [
@@ -34,7 +40,7 @@ class MemberSeeder extends Seeder
 
     public function run(): void
     {
-        $password = Hash::make(env('SEED_DEMO_PASSWORD', 'Password@123'));
+        $password = Hash::make(env('SEED_USER_PASSWORD', 'Password@123'));
         $bios = [
             'Final-year student who enjoys turning ideas into clean, working products.',
             'Recent graduate looking for real projects to grow a professional portfolio.',
