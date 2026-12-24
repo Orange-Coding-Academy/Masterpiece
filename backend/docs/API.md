@@ -214,6 +214,36 @@ Needs a member token (`auth:sanctum`, `active`, `role:member`).
 | POST | `/member/payout/dashboard` | `{ url }` of my Stripe dashboard |
 | GET / PUT | `/member/portfolio` | My portfolio (headline, summary, skills, links, projects). The AI adds a project every time a task becomes `completed` |
 
+## Trainings (free training / internship opportunities)
+
+Companies post trainings; they are shown to students right away. Trainings are unpaid.
+A training is open while `status = open` and the last day to apply (`deadline`) has not passed.
+When all `seats` are taken, the training closes by itself.
+
+Training application statuses: `pending` → `accepted` → `completed` (added to the student's portfolio), or `pending` → `rejected`.
+
+| Method | URL | Who | What it does |
+|---|---|---|---|
+| GET | `/trainings?search=&category_id=&mode=onsite\|remote\|hybrid&sort=&page=` | anyone | Open trainings (9 per page) |
+| GET | `/trainings/filters` | anyone | Categories and modes for the filters |
+| GET | `/trainings/{slug}` | anyone | One open training |
+| GET | `/member/trainings/{id}/apply` | student | The apply form: training + my information + my portfolio |
+| POST | `/member/trainings/{id}/apply` | student | `{ cover_letter, links[] }`. The company is notified |
+| GET | `/member/training-applications?status=` | student | My training applications + `counts`. `company_email` is shown after I am accepted |
+| DELETE | `/member/training-applications/{id}` | student | Delete (only `pending`). The company is notified |
+| GET | `/company/trainings?status=&search=` | company | My trainings + `stats` |
+| POST | `/company/trainings` | company | `{ title, category_id?, description, what_you_will_learn?, requirements?, skills[], mode, location (not for remote), duration_weeks, start_date?, deadline, seats }` |
+| GET | `/company/trainings/{id}` | company | One training + the students who applied |
+| PUT | `/company/trainings/{id}` | company | Edit (also `status: open\|closed`) |
+| DELETE | `/company/trainings/{id}` | company | Delete (only if nobody was accepted) |
+| POST | `/company/training-applications/{id}/accept` | company | `{ note? }`. The student is notified with the company email |
+| POST | `/company/training-applications/{id}/reject` | company | `{ note? }`. The student is notified |
+| POST | `/company/training-applications/{id}/complete` | company | `{ note? }`. The training goes to the student's portfolio (no AI needed) |
+| GET | `/admin/trainings?search=&status=` | admin | Every training + `stats` |
+| GET | `/admin/trainings/{id}` | admin | One training + applicants |
+| PATCH | `/admin/trainings/{id}/status` | admin | `{ status: open\|closed }`. The company is notified |
+| DELETE | `/admin/trainings/{id}` | admin | Delete. The company is notified |
+
 ## Notifications (any signed-in user)
 
 | Method | URL | What it does |

@@ -13,6 +13,7 @@ import {
   Menu,
   X,
   Hourglass,
+  GraduationCap,
 } from 'lucide-react'
 import { API_URL } from '../config'
 import { LogoMark } from '../components/Logo'
@@ -26,6 +27,7 @@ const links = [
   { to: '/company/applications', text: 'Applications', icon: <FileText size={18} /> },
   { to: '/company/reviews', text: 'Task review', icon: <ClipboardCheck size={18} /> },
   { to: '/company/payments', text: 'Payments', icon: <Wallet size={18} /> },
+  { to: '/company/trainings', text: 'Trainings', icon: <GraduationCap size={18} /> },
 
   { to: '/company/account', text: 'Account', icon: <UserCog size={18} /> },
 ]

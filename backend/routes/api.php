@@ -9,12 +9,14 @@ use App\Http\Controllers\Api\Admin\PaymentController;
 use App\Http\Controllers\Api\Admin\SettingController;
 use App\Http\Controllers\Api\Admin\SkillController;
 use App\Http\Controllers\Api\Admin\TaskController;
+use App\Http\Controllers\Api\Admin\TrainingController as AdminTrainingController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\Company;
 use App\Http\Controllers\Api\Member;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PublicController;
 use App\Http\Controllers\Api\StripeWebhookController;
+use App\Http\Controllers\Api\TrainingController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -31,6 +33,9 @@ Route::get('/commission-rules', [PublicController::class, 'commissionRules']);
 Route::get('/tasks', [PublicController::class, 'tasks']);
 Route::get('/tasks/filters', [PublicController::class, 'taskFilters']);
 Route::get('/tasks/{slug}', [PublicController::class, 'task']);
+Route::get('/trainings', [TrainingController::class, 'index']);
+Route::get('/trainings/filters', [TrainingController::class, 'filters']);
+Route::get('/trainings/{slug}', [TrainingController::class, 'show']);
 Route::get('/portfolios/{slug}', [Member\PortfolioController::class, 'publicShow']);
 
 // Stripe calls this by itself after a payment (checked with the Stripe signature).
@@ -83,6 +88,11 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'active', 'role:admin'])->gr
     Route::get('/applications', [ApplicationController::class, 'index']);
     Route::get('/applications/{id}', [ApplicationController::class, 'show'])->whereNumber('id');
 
+    Route::get('/trainings', [AdminTrainingController::class, 'index']);
+    Route::get('/trainings/{id}', [AdminTrainingController::class, 'show'])->whereNumber('id');
+    Route::patch('/trainings/{id}/status', [AdminTrainingController::class, 'updateStatus'])->whereNumber('id');
+    Route::delete('/trainings/{id}', [AdminTrainingController::class, 'destroy'])->whereNumber('id');
+
     // Static route before the dynamic {id} route.
     Route::get('/payments/summary', [PaymentController::class, 'summary']);
     Route::get('/payments', [PaymentController::class, 'index']);
@@ -122,6 +132,12 @@ Route::prefix('member')->middleware(['auth:sanctum', 'active', 'role:member'])->
     Route::put('/applications/{id}', [Member\ApplicationController::class, 'update'])->whereNumber('id');
     Route::delete('/applications/{id}', [Member\ApplicationController::class, 'destroy'])->whereNumber('id');
 
+    // Trainings
+    Route::get('/trainings/{id}/apply', [Member\TrainingController::class, 'form'])->whereNumber('id');
+    Route::post('/trainings/{id}/apply', [Member\TrainingController::class, 'apply'])->whereNumber('id');
+    Route::get('/training-applications', [Member\TrainingController::class, 'index']);
+    Route::delete('/training-applications/{id}', [Member\TrainingController::class, 'destroy'])->whereNumber('id');
+
     // Profile, payments and the Stripe payout account
     Route::get('/profile', [Member\ProfileController::class, 'show']);
     Route::put('/profile', [Member\ProfileController::class, 'update']);
@@ -157,6 +173,15 @@ Route::prefix('company')->middleware(['auth:sanctum', 'active', 'role:company'])
     Route::post('/reviews/{taskId}/analyze', [Company\ReviewController::class, 'analyze'])->whereNumber('taskId')->middleware('throttle:ai-review');
     Route::post('/reviews/{taskId}/changes', [Company\ReviewController::class, 'requestChanges'])->whereNumber('taskId');
     Route::post('/reviews/{taskId}/pay', [Company\ReviewController::class, 'pay'])->whereNumber('taskId');
+
+    Route::get('/trainings', [Company\TrainingController::class, 'index']);
+    Route::post('/trainings', [Company\TrainingController::class, 'store']);
+    Route::get('/trainings/{id}', [Company\TrainingController::class, 'show'])->whereNumber('id');
+    Route::put('/trainings/{id}', [Company\TrainingController::class, 'update'])->whereNumber('id');
+    Route::delete('/trainings/{id}', [Company\TrainingController::class, 'destroy'])->whereNumber('id');
+    Route::post('/training-applications/{id}/accept', [Company\TrainingController::class, 'accept'])->whereNumber('id');
+    Route::post('/training-applications/{id}/reject', [Company\TrainingController::class, 'reject'])->whereNumber('id');
+    Route::post('/training-applications/{id}/complete', [Company\TrainingController::class, 'complete'])->whereNumber('id');
 
     Route::get('/payments', [Company\PaymentController::class, 'index']);
     Route::post('/payments/confirm', [Company\PaymentController::class, 'confirm']);

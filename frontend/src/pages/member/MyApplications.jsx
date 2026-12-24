@@ -10,6 +10,7 @@ import LinksInput from '../../components/LinksInput'
 import Modal from '../../components/Modal'
 import Pagination from '../../components/Pagination'
 import Toast from '../../components/Toast'
+import TrainingApplications from './TrainingApplications'
 
 const tabs = [
   { value: '', label: 'All', countKey: 'all' },
@@ -20,7 +21,9 @@ const tabs = [
 
 const MyApplications = () => {
   const token = localStorage.getItem('token')
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
+  // Two kinds of applications: tasks and trainings (?type=trainings)
+  const type = searchParams.get('type') === 'trainings' ? 'trainings' : 'tasks'
   const [applications, setApplications] = useState([])
   const [meta, setMeta] = useState(null)
   const [counts, setCounts] = useState({})
@@ -58,8 +61,8 @@ const MyApplications = () => {
   }
 
   useEffect(() => {
-    getApplications()
-  }, [status, page])
+    if (type === 'tasks') getApplications()
+  }, [status, page, type])
 
   const openEdit = (application) => {
     setEditing(application)
@@ -108,108 +111,128 @@ const MyApplications = () => {
     <>
       <div className='page-intro'>
         <p>
-          Every application you sent and the company's answer. While the company has not answered, you can still edit or delete
-          it.
+          {type === 'tasks'
+            ? "Every application you sent and the company's answer. While the company has not answered, you can still edit or delete it."
+            : 'Your applications for training opportunities. When a company accepts you, its email shows here so you can contact them.'}
         </p>
-        <Link className='btn btn-primary' to='/member/find'>
-          Find tasks
+        <Link className='btn btn-primary' to={type === 'tasks' ? '/member/find' : '/trainings'}>
+          {type === 'tasks' ? 'Find tasks' : 'Find trainings'}
         </Link>
       </div>
 
-      <section className='card'>
-        <div className='toolbar'>
-          <div className='tabs'>
-            {tabs.map((tab) => (
-              <button
-                key={tab.value}
-                type='button'
-                className={status === tab.value ? 'tab active' : 'tab'}
-                onClick={() => {
-                  setStatus(tab.value)
-                  setPage(1)
-                }}
-              >
-                {tab.label} <span className='tab-count'>{counts[tab.countKey] || 0}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
+      <div className='type-switch'>
+        <button type='button' className={type === 'tasks' ? 'active' : ''} onClick={() => setSearchParams({})}>
+          Tasks
+        </button>
+        <button
+          type='button'
+          className={type === 'trainings' ? 'active' : ''}
+          onClick={() => setSearchParams({ type: 'trainings' })}
+        >
+          Trainings
+        </button>
+      </div>
 
-      {loading && <p className='muted'>Loading...</p>}
-      {!loading && error && <div className='form-alert'>{error}</div>}
-      {!loading && !error && applications.length === 0 && (
-        <div className='card empty-box'>
-          <p>No applications here yet.</p>
-          <Link className='btn btn-primary' to='/member/find'>
-            Find a task
-          </Link>
-        </div>
-      )}
+      {type === 'trainings' && <TrainingApplications setToast={setToast} />}
 
-      <div className='my-app-list'>
-        {applications.map((application) => (
-          <article key={application.id} className={'card my-app status-' + application.status}>
-            <div className='my-app-head'>
-              <div>
-                <h3>{application.task ? application.task.title : 'Deleted task'}</h3>
-                <p className='muted'>
-                  <Building2 size={14} /> {application.task && application.task.company_name} · sent{' '}
-                  {formatDate(application.created_at)}
-                  {application.task && ' · ' + formatMoney(application.task.budget)}
-                </p>
-              </div>
-              <Badge status={application.status} />
-            </div>
-            {statusHelp[application.status] && (
-              <p className={'status-help ' + application.status}>
-                <Info size={15} /> {statusHelp[application.status]}
-              </p>
-            )}
-            <p className='my-app-text'>{application.cover_letter}</p>
-            {application.company_feedback && (
-              <div className='company-reply'>
-                <strong>Company reply:</strong> {application.company_feedback}
-              </div>
-            )}
-            {application.extra_links.length > 0 && (
-              <div className='chip-list'>
-                {application.extra_links.map((link) => (
-                  <a key={link} className='chip' href={link} target='_blank' rel='noreferrer'>
-                    {link.replace('https://', '')} <ExternalLink size={12} />
-                  </a>
+      {type === 'tasks' && (
+        <>
+          <section className='card'>
+            <div className='toolbar'>
+              <div className='tabs'>
+                {tabs.map((tab) => (
+                  <button
+                    key={tab.value}
+                    type='button'
+                    className={status === tab.value ? 'tab active' : 'tab'}
+                    onClick={() => {
+                      setStatus(tab.value)
+                      setPage(1)
+                    }}
+                  >
+                    {tab.label} <span className='tab-count'>{counts[tab.countKey] || 0}</span>
+                  </button>
                 ))}
               </div>
-            )}
-            <div className='my-app-actions'>
-              {application.task && application.task.status === 'open' && (
-                <Link className='btn btn-ghost btn-sm' to={'/member/find/' + application.task.slug}>
-                  View task
-                </Link>
-              )}
-              {application.status === 'accepted' && application.task && (
-                <Link className='btn btn-dark btn-sm' to={'/member/tasks/' + application.task.id}>
-                  Go to the task
-                </Link>
-              )}
-              {application.can_edit && (
-                <>
-                  <button className='btn btn-outline btn-sm' type='button' onClick={() => openEdit(application)}>
-                    <Pencil size={14} /> Edit
-                  </button>
-                  <button className='btn btn-danger-soft btn-sm' type='button' onClick={() => setDeleting(application)}>
-                    <Trash2 size={14} /> Delete
-                  </button>
-                </>
-              )}
             </div>
-          </article>
-        ))}
-      </div>
+          </section>
 
-      <div className='card mt-16'>
-        <Pagination meta={meta} onChange={setPage} />
-      </div>
+          {loading && <p className='muted'>Loading...</p>}
+          {!loading && error && <div className='form-alert'>{error}</div>}
+          {!loading && !error && applications.length === 0 && (
+            <div className='card empty-box'>
+              <p>No applications here yet.</p>
+              <Link className='btn btn-primary' to='/member/find'>
+                Find a task
+              </Link>
+            </div>
+          )}
+
+          <div className='my-app-list'>
+            {applications.map((application) => (
+              <article key={application.id} className={'card my-app status-' + application.status}>
+                <div className='my-app-head'>
+                  <div>
+                    <h3>{application.task ? application.task.title : 'Deleted task'}</h3>
+                    <p className='muted'>
+                      <Building2 size={14} /> {application.task && application.task.company_name} · sent{' '}
+                      {formatDate(application.created_at)}
+                      {application.task && ' · ' + formatMoney(application.task.budget)}
+                    </p>
+                  </div>
+                  <Badge status={application.status} />
+                </div>
+                {statusHelp[application.status] && (
+                  <p className={'status-help ' + application.status}>
+                    <Info size={15} /> {statusHelp[application.status]}
+                  </p>
+                )}
+                <p className='my-app-text'>{application.cover_letter}</p>
+                {application.company_feedback && (
+                  <div className='company-reply'>
+                    <strong>Company reply:</strong> {application.company_feedback}
+                  </div>
+                )}
+                {application.extra_links.length > 0 && (
+                  <div className='chip-list'>
+                    {application.extra_links.map((link) => (
+                      <a key={link} className='chip' href={link} target='_blank' rel='noreferrer'>
+                        {link.replace('https://', '')} <ExternalLink size={12} />
+                      </a>
+                    ))}
+                  </div>
+                )}
+                <div className='my-app-actions'>
+                  {application.task && application.task.status === 'open' && (
+                    <Link className='btn btn-ghost btn-sm' to={'/member/find/' + application.task.slug}>
+                      View task
+                    </Link>
+                  )}
+                  {application.status === 'accepted' && application.task && (
+                    <Link className='btn btn-dark btn-sm' to={'/member/tasks/' + application.task.id}>
+                      Go to the task
+                    </Link>
+                  )}
+                  {application.can_edit && (
+                    <>
+                      <button className='btn btn-outline btn-sm' type='button' onClick={() => openEdit(application)}>
+                        <Pencil size={14} /> Edit
+                      </button>
+                      <button className='btn btn-danger-soft btn-sm' type='button' onClick={() => setDeleting(application)}>
+                        <Trash2 size={14} /> Delete
+                      </button>
+                    </>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div className='card mt-16'>
+            <Pagination meta={meta} onChange={setPage} />
+          </div>
+        </>
+      )}
 
       {editing && (
         <Modal

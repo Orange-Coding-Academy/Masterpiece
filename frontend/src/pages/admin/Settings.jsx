@@ -322,7 +322,7 @@ const Settings = () => {
                   <tbody>
                     {rules.map((rule, index) => (
                       <tr key={index}>
-                        <td>
+                        <td data-label='Rule name'>
                           <input
                             className='input'
                             value={rule.name}
@@ -330,7 +330,7 @@ const Settings = () => {
                           />
                           <p className='field-error'>{ruleErrors['rules.' + index + '.name']}</p>
                         </td>
-                        <td>
+                        <td data-label='Minimum'>
                           <input
                             className='input'
                             type='number'
@@ -341,7 +341,7 @@ const Settings = () => {
                           />
                           <p className='field-error'>{ruleErrors['rules.' + index + '.min_amount']}</p>
                         </td>
-                        <td>
+                        <td data-label='Maximum'>
                           <input
                             className='input'
                             type='number'
@@ -353,7 +353,7 @@ const Settings = () => {
                           />
                           <p className='field-error'>{ruleErrors['rules.' + index + '.max_amount']}</p>
                         </td>
-                        <td>
+                        <td data-label='Percentage'>
                           <input
                             className='input'
                             type='number'
@@ -365,7 +365,7 @@ const Settings = () => {
                           />
                           <p className='field-error'>{ruleErrors['rules.' + index + '.percentage']}</p>
                         </td>
-                        <td>
+                        <td data-label='Active'>
                           <label className='switch'>
                             <input
                               type='checkbox'
@@ -375,7 +375,7 @@ const Settings = () => {
                             <span className='track'></span>
                           </label>
                         </td>
-                        <td>
+                        <td data-label='Remove'>
                           <button
                             className='btn btn-ghost btn-icon btn-sm'
                             type='button'

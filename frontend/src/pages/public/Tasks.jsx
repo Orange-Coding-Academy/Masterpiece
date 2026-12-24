@@ -63,6 +63,9 @@ const PublicTasks = () => {
       <section className='tasks-hero'>
         <h1>Find your next task</h1>
         <p>Small, paid tasks from real companies. Pick one that fits your skills and apply in a few minutes.</p>
+        <p className='hero-alt'>
+          Want to learn with a team first? <Link to='/trainings'>See training opportunities</Link>
+        </p>
         <div className='tasks-search'>
           <Search size={18} />
           <input

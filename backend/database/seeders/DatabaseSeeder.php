@@ -28,6 +28,7 @@ class DatabaseSeeder extends Seeder
             MarketplaceSeeder::class, // tasks, applications and payments (kept consistent together)
             PortfolioSeeder::class,
             NotificationSeeder::class, // sample notifications for companies
+            TrainingSeeder::class, // training opportunities + applications (after the notifications)
         ]);
     }
 }

@@ -5,7 +5,7 @@ import Logo from '../components/Logo'
 import ThemeButton from '../components/ThemeButton'
 import { homePageFor } from '../utils'
 
-// The frame of the public pages: all tasks, one task and a public portfolio.
+// The frame of the public pages: tasks, trainings and a public portfolio.
 const PublicLayout = () => {
   const savedUser = localStorage.getItem('user')
   const user = localStorage.getItem('token') && savedUser ? JSON.parse(savedUser) : null
@@ -24,6 +24,7 @@ const PublicLayout = () => {
               Home
             </NavLink>
             <NavLink to='/tasks'>Find tasks</NavLink>
+            <NavLink to='/trainings'>Trainings</NavLink>
           </nav>
           <div className='public-actions'>
             <ThemeButton />

@@ -141,6 +141,7 @@ const Landing = () => {
               About
             </a>
             <Link to='/tasks'>Find tasks</Link>
+            <Link to='/trainings'>Trainings</Link>
             <div className='nav-actions-mobile'>
               {user ? (
                 <Link to={homePageFor(user)} className='btn btn-primary btn-block'>

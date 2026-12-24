@@ -14,6 +14,8 @@ import PublicLayout from './layouts/PublicLayout'
 import PublicTasks from './pages/public/Tasks'
 import TaskDetails from './pages/public/TaskDetails'
 import PublicPortfolio from './pages/public/PublicPortfolio'
+import PublicTrainings from './pages/public/Trainings'
+import TrainingDetails from './pages/public/TrainingDetails'
 
 // Student pages
 import MemberLayout from './layouts/MemberLayout'
@@ -22,6 +24,7 @@ import MyTasks from './pages/member/MyTasks'
 import TaskDetail from './pages/member/TaskDetail'
 import MyApplications from './pages/member/MyApplications'
 import Apply from './pages/member/Apply'
+import TrainingApply from './pages/member/TrainingApply'
 import MyPortfolio from './pages/member/Portfolio'
 import Profile from './pages/member/Profile'
 
@@ -34,6 +37,7 @@ import Categories from './pages/admin/Categories'
 import Skills from './pages/admin/Skills'
 import Tasks from './pages/admin/Tasks'
 import Applications from './pages/admin/Applications'
+import AdminTrainings from './pages/admin/Trainings'
 import Payments from './pages/admin/Payments'
 import Settings from './pages/admin/Settings'
 
@@ -42,6 +46,7 @@ import CompanyLayout from './layouts/CompanyLayout'
 import CompanyDashboard from './pages/company/Dashboard'
 import CompanyTasks from './pages/company/Tasks'
 import CompanyApplications from './pages/company/Applications'
+import CompanyTrainings from './pages/company/Trainings'
 import CompanyReviews from './pages/company/Reviews'
 import ReviewDetail from './pages/company/ReviewDetail'
 import CompanyPayments from './pages/company/Payments'
@@ -64,6 +69,8 @@ function App() {
       <Route element={<PublicLayout />}>
         <Route path='/tasks' element={<PublicTasks />} />
         <Route path='/tasks/:slug' element={<TaskDetails />} />
+        <Route path='/trainings' element={<PublicTrainings />} />
+        <Route path='/trainings/:slug' element={<TrainingDetails />} />
         <Route path='/portfolio/:slug' element={<PublicPortfolio />} />
       </Route>
 
@@ -76,6 +83,7 @@ function App() {
         <Route path='tasks/:id' element={<TaskDetail />} />
         <Route path='applications' element={<MyApplications />} />
         <Route path='apply/:taskId' element={<Apply />} />
+        <Route path='trainings/apply/:id' element={<TrainingApply />} />
         <Route path='portfolio' element={<MyPortfolio />} />
         <Route path='notifications' element={<Notifications />} />
         <Route path='profile' element={<Profile />} />
@@ -90,6 +98,7 @@ function App() {
         <Route path='skills' element={<Skills />} />
         <Route path='tasks' element={<Tasks />} />
         <Route path='applications' element={<Applications />} />
+        <Route path='trainings' element={<AdminTrainings />} />
         <Route path='payments' element={<Payments />} />
         <Route path='settings' element={<Settings />} />
       </Route>
@@ -99,6 +108,7 @@ function App() {
         <Route index element={<CompanyDashboard />} />
         <Route path='tasks' element={<CompanyTasks />} />
         <Route path='applications' element={<CompanyApplications />} />
+        <Route path='trainings' element={<CompanyTrainings />} />
         <Route path='reviews' element={<CompanyReviews />} />
         <Route path='reviews/:id' element={<ReviewDetail />} />
         <Route path='payments' element={<CompanyPayments />} />

@@ -56,6 +56,7 @@ There are three kinds of users:
 - **My tasks**: cards coloured by time left (green more than 24h, orange less than 24h). A red alert shows when the company asks for changes.
 - **Task page**: an **AI plan** (steps and a schedule by days or hours), downloadable as PDF, plus the task itself as PDF.
 - **Portfolio**: built and updated by AI when a task is completed. Animated design, editable, downloadable as PDF, with a public link.
+- **Trainings**: browse free training opportunities from companies and apply. When the company marks the training as finished, it is added to the portfolio.
 - **Profile**: info, photo, skills, password, payments history and the Stripe payout account.
 - **Notifications** for everything the company or admin does.
 
@@ -65,10 +66,11 @@ There are three kinds of users:
 - Accept or reject applications.
 - Review submitted work with an **AI review** that reads code, zip, docx, pdf, images and GitHub links.
 - Approve and pay with **Stripe Checkout**, or ask for changes.
+- **Trainings**: post free training opportunities (on-site, remote or hybrid), accept or reject students, and mark a training as finished.
 
 ### Admin
 - Dashboard with platform statistics.
-- Manage members, companies, tasks, applications, categories and skills.
+- Manage members, companies, tasks, applications, trainings, categories and skills.
 - Commission settings.
 - **Pay student**: sends the student's share to their Stripe account.
 
@@ -139,7 +141,7 @@ Masterpiece2/
 │   │   └── seeders/              demo data (companies, students, tasks, payments ...)
 │   ├── docs/API.md               every API endpoint
 │   ├── routes/api.php
-│   └── tests/Feature/            75 tests
+│   └── tests/Feature/            80 tests
 ├── frontend/                     React app
 │   └── src/
 │       ├── components/           shared parts (Modal, Badge, Countdown, PDF ...)
@@ -257,6 +259,15 @@ Card numbers and bank details are entered only on Stripe's own pages. TaskBridge
 | `awaiting_admin_approval` | The company approved and paid. Waiting for the admin to pay the student |
 | `completed` | The student got paid. The task is in the portfolio |
 | `cancelled` | Cancelled by the company or the admin |
+
+### Training applications
+
+| Status | Meaning |
+|---|---|
+| `pending` | The company has not answered yet (the student can still delete it) |
+| `accepted` | The company accepted the student. The student sees the company email |
+| `completed` | The student finished the training. It is added to the portfolio |
+| `rejected` | The company chose other students |
 
 ---
 

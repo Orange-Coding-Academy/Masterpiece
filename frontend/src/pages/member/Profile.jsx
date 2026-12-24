@@ -392,48 +392,50 @@ const Profile = () => {
             </div>
           )}
         </div>
-        <table className='data-table'>
-          <thead>
-            <tr>
-              <th>Task</th>
-              <th className='text-right'>Task amount</th>
-              <th className='text-right'>Commission</th>
-              <th className='text-right'>You get</th>
-              <th>Status</th>
-              <th>Date</th>
-            </tr>
-          </thead>
-          <tbody>
-            {payments.length === 0 && (
+        <div className='table-scroll'>
+          <table className='data-table'>
+            <thead>
               <tr>
-                <td colSpan='6' className='table-message'>
-                  No payments yet. When a company pays for your work, it shows here.
-                </td>
+                <th>Task</th>
+                <th className='text-right'>Task amount</th>
+                <th className='text-right'>Commission</th>
+                <th className='text-right'>You get</th>
+                <th>Status</th>
+                <th>Date</th>
               </tr>
-            )}
-            {payments.map((p) => (
-              <tr key={p.id}>
-                <td data-label='Task'>
-                  <span className='cell-title'>{p.task_title}</span>
-                  <small className='muted cell-sub'>{p.company_name}</small>
-                </td>
-                <td data-label='Task amount' className='text-right'>
-                  {formatMoney(p.task_amount)}
-                </td>
-                <td data-label='Commission' className='text-right commission'>
-                  - {formatMoney(p.commission_amount)} ({p.commission_percentage}%)
-                </td>
-                <td data-label='You get' className='text-right'>
-                  <span className='money'>{formatMoney(p.amount)}</span>
-                </td>
-                <td data-label='Status'>
-                  <span className={p.status === 'paid' ? 'badge success' : 'badge warning'}>{p.status_label}</span>
-                </td>
-                <td data-label='Date'>{formatDate(p.paid_at || p.received_at)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {payments.length === 0 && (
+                <tr>
+                  <td colSpan='6' className='table-message'>
+                    No payments yet. When a company pays for your work, it shows here.
+                  </td>
+                </tr>
+              )}
+              {payments.map((p) => (
+                <tr key={p.id}>
+                  <td data-label='Task'>
+                    <span className='cell-title'>{p.task_title}</span>
+                    <small className='muted cell-sub'>{p.company_name}</small>
+                  </td>
+                  <td data-label='Task amount' className='text-right'>
+                    {formatMoney(p.task_amount)}
+                  </td>
+                  <td data-label='Commission' className='text-right commission'>
+                    - {formatMoney(p.commission_amount)} ({p.commission_percentage}%)
+                  </td>
+                  <td data-label='You get' className='text-right'>
+                    <span className='money'>{formatMoney(p.amount)}</span>
+                  </td>
+                  <td data-label='Status'>
+                    <span className={p.status === 'paid' ? 'badge success' : 'badge warning'}>{p.status_label}</span>
+                  </td>
+                  <td data-label='Date'>{formatDate(p.paid_at || p.received_at)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         <Pagination meta={paymentsMeta} onChange={setPaymentsPage} />
       </section>
 

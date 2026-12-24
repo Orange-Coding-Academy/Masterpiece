@@ -50,6 +50,7 @@ const MemberLayout = () => {
     if (link.to !== '/member' && location.pathname.startsWith(link.to)) title = link.text
   }
   if (location.pathname.startsWith('/member/apply')) title = 'Apply for a task'
+  if (location.pathname.startsWith('/member/trainings/apply')) title = 'Apply for a training'
   if (location.pathname.startsWith('/member/notifications')) title = 'Notifications'
 
   // Who is logged in? It must be a student.

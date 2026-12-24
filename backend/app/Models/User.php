@@ -101,6 +101,18 @@ class User extends Authenticatable
         return $this->hasMany(Application::class, 'student_id');
     }
 
+    /** Training opportunities posted by a company account. */
+    public function trainings(): HasMany
+    {
+        return $this->hasMany(Training::class, 'company_id');
+    }
+
+    /** Training applications sent by a student. */
+    public function trainingApplications(): HasMany
+    {
+        return $this->hasMany(TrainingApplication::class, 'student_id');
+    }
+
     public function portfolio(): HasOne
     {
         return $this->hasOne(Portfolio::class, 'student_id');

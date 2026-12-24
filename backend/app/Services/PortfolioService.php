@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Portfolio;
 use App\Models\Skill;
 use App\Models\Task;
+use App\Models\Training;
 use App\Models\User;
 use Illuminate\Support\Str;
 
@@ -132,6 +133,51 @@ class PortfolioService
         return $portfolio;
     }
 
+    /**
+     * A finished training goes into the portfolio, with its skills.
+     * No AI is needed: the texts are made from the training's own information.
+     */
+    public function addTraining(User $student, Training $training): Portfolio
+    {
+        $portfolio = $this->forStudent($student);
+        $projects = $portfolio->completed_projects ?? [];
+
+        foreach ($projects as $project) {
+            if (($project['training_id'] ?? null) === $training->id) {
+                return $portfolio;
+            }
+        }
+
+        $company = $training->company?->company_name ?? 'a company';
+        $projects[] = [
+            'type' => 'training',
+            'training_id' => $training->id,
+            'title' => $training->title,
+            'company' => $training->company?->company_name,
+            'category' => 'Training',
+            'description' => Str::limit(strtok((string) ($training->what_you_will_learn ?: $training->description), "\n"), 220),
+            'outcome' => 'Completed a '.$training->duration_weeks.'-week '.strtolower($training->modeLabel()).' training at '.$company.'.',
+            'skills' => array_values($training->skills ?? []),
+            'year' => (int) now()->format('Y'),
+            'completed_at' => now()->toDateString(),
+        ];
+
+        // Add the training skills to the portfolio skills, without repeating.
+        $allSkills = array_column(Skill::resolve($portfolio->skills ?? []), 'name');
+        foreach ($training->skills ?? [] as $skill) {
+            if (! in_array(strtolower($skill), array_map('strtolower', $allSkills), true)) {
+                $allSkills[] = $skill;
+            }
+        }
+
+        $portfolio->update([
+            'completed_projects' => $projects,
+            'skills' => $allSkills,
+        ]);
+
+        return $portfolio;
+    }
+
     private function buildPrompt(User $student, Portfolio $portfolio, Task $task, array $skills): string
     {
         $skillText = implode(', ', $skills) ?: 'none yet';
@@ -179,7 +225,9 @@ PROMPT;
                 continue;
             }
             $projects[] = [
+                'type' => $project['type'] ?? 'task',
                 'task_id' => $project['task_id'] ?? null,
+                'training_id' => $project['training_id'] ?? null,
                 'title' => $project['title'] ?? '',
                 'company' => $project['company'] ?? null,
                 'category' => $project['category'] ?? null,

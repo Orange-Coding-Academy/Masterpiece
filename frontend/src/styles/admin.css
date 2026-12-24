@@ -89,7 +89,7 @@
 .dropdown a:hover, .dropdown button:hover { background: var(--canvas); }
 .dropdown [data-lucide], .dropdown svg { width: 16px; height: 16px; color: var(--muted); }
 
-.admin-content { padding: clamp(16px, 3vw, 32px); display: grid; gap: 20px; align-content: start; min-width: 0; }
+.admin-content { padding: clamp(16px, 3vw, 32px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-content: start; min-width: 0; }
 
 /* ---------- Cards, stats ---------- */
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); min-width: 0; }
@@ -423,4 +423,26 @@
     .period-field .input { width: 100%; }
     .period-arrow { display: none; }
     .period-note { margin-left: 0; }
+}
+
+/* Commission rules on small screens: every rule is a small card with labels */
+@media (max-width: 720px) {
+  .rules-table { min-width: 0; }
+  .rules-table td:first-child { min-width: 0; }
+  .rules-table tr {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px;
+    margin-bottom: 12px; border: 1px solid var(--border); border-radius: 14px;
+  }
+  .rules-table tbody tr:last-child { border-bottom: 1px solid var(--border); }
+  .rules-table td { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 0; text-align: left; }
+  .rules-table td::before { text-align: left; }
+  .rules-table td:first-child { grid-column: 1 / -1; }
+  .rules-table td:first-child::before { display: block; }
+  .rules-table td:nth-child(5) { flex-direction: row; align-items: center; justify-content: flex-start; }
+  .rules-table tr { position: relative; }
+  .rules-table td:first-child { padding-right: 40px; }
+  .rules-table td:nth-child(6) { position: absolute; top: 8px; right: 8px; width: auto; }
+  .rules-table td:nth-child(6)::before { display: none; }
+  .rules-table .field-error:empty { display: none; }
+  .table-scroll:has(.rules-table) { overflow: visible; }
 }

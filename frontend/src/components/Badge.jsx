@@ -21,6 +21,7 @@ const colors = {
   received: 'info',
   open: 'info',
   in_progress: 'info',
+  closed: '',
 }
 
 // Names that are clearer than the status itself.

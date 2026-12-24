@@ -15,6 +15,7 @@ import {
   Menu,
   X,
   ExternalLink,
+  BookOpen,
 } from 'lucide-react'
 import { API_URL } from '../config'
 import { LogoMark } from '../components/Logo'
@@ -30,6 +31,7 @@ const links = [
   { to: '/admin/skills', text: 'Skills', icon: <Sparkles size={18} /> },
   { to: '/admin/tasks', text: 'Tasks', icon: <ClipboardList size={18} /> },
   { to: '/admin/applications', text: 'Applications', icon: <FileText size={18} /> },
+  { to: '/admin/trainings', text: 'Trainings', icon: <BookOpen size={18} /> },
   { to: '/admin/payments', text: 'Payments', icon: <Wallet size={18} /> },
   { to: '/admin/settings', text: 'Settings', icon: <Settings size={18} /> },
 ]

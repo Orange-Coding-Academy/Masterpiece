@@ -81,11 +81,13 @@ const PortfolioView = ({ portfolio }) => {
               <div className='pf-project-body'>
                 <div className='pf-project-top'>
                   <strong>{project.title}</strong>
+                  {project.type === 'training' && <span className='pf-type'>Training</span>}
                   {project.year && <span className='pf-year'>{project.year}</span>}
                 </div>
                 {(project.company || project.category) && (
                   <p className='pf-company'>
-                    <Building2 size={14} /> {[project.company, project.category].filter(Boolean).join(' · ')}
+                    <Building2 size={14} />{' '}
+                    {[project.company, project.type === 'training' ? null : project.category].filter(Boolean).join(' · ')}
                   </p>
                 )}
                 {project.description && <p>{project.description}</p>}

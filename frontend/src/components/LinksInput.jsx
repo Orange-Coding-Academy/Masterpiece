@@ -1,7 +1,8 @@
 import { Plus, X } from 'lucide-react'
 
 // A list of link boxes. The student can add up to 5 links.
-const LinksInput = ({ links, setLinks, errors }) => {
+// name = the field name the backend uses for the errors (extra_links or links).
+const LinksInput = ({ links, setLinks, errors, name = 'extra_links' }) => {
   const changeLink = (index, value) => {
     const newLinks = [...links]
     newLinks[index] = value
@@ -23,7 +24,7 @@ const LinksInput = ({ links, setLinks, errors }) => {
               <X size={16} />
             </button>
           </div>
-          {errors && errors['extra_links.' + index] && <p className='field-error'>{errors['extra_links.' + index]}</p>}
+          {errors && errors[name + '.' + index] && <p className='field-error'>{errors[name + '.' + index]}</p>}
         </div>
       ))}
       {links.length < 5 && (
