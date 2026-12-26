@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -55,6 +55,24 @@ const SCENE = (() => {
 export default function Hero() {
   const ref = useRef(null)
   useHeroStory(ref)
+
+  // Phones: the floating "struggle" cards sit right under the text and buttons, wherever they end.
+  // We save where the intro text ends (in px from the top of the hero) in the --intro-bottom CSS variable.
+  useEffect(() => {
+    const hero = ref.current
+    const pin = hero && hero.querySelector('.hero-pin')
+    const intro = hero && hero.querySelector('[data-intro]')
+    if (!pin || !intro) return
+    const measure = () => {
+      const bottom = intro.getBoundingClientRect().bottom - pin.getBoundingClientRect().top
+      pin.style.setProperty('--intro-bottom', Math.round(bottom) + 'px')
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(intro)
+    observer.observe(pin)
+    return () => observer.disconnect()
+  }, [])
 
   return (
     <section ref={ref} className='hero' id='top' aria-label='TaskBridge story'>

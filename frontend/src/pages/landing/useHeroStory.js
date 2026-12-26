@@ -53,7 +53,9 @@ export function useHeroStory(ref) {
 
       // Gentle floating for the struggle cards (independent of scrolling).
       qa('[data-struggle]').forEach((card, i) => {
-        gsap.to(card, { y: i % 2 ? -10 : 10, duration: 2.4 + i * 0.3, repeat: -1, yoyo: true, ease: 'sine.inOut' })
+        // Phones: smaller moves, so the two rows of cards never touch.
+        const move = mobile ? 5 : 10
+        gsap.to(card, { y: i % 2 ? -move : move, duration: 2.4 + i * 0.3, repeat: -1, yoyo: true, ease: 'sine.inOut' })
       })
       gsap.from('[data-struggle]', { autoAlpha: 0, scale: 0.85, duration: 0.9, stagger: 0.12, ease: 'back.out(1.6)', delay: 0.3 })
       gsap.from('.hero-intro > *', { autoAlpha: 0, y: 24, duration: 0.9, stagger: 0.1, ease: 'power3.out' })
