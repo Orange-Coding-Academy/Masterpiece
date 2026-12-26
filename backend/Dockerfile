@@ -1,6 +1,6 @@
-# TaskBridge API (Laravel) for Render.
+# TaskBridge API (Laravel) for Render. PHP 8.4: the Symfony 8 packages in composer.lock need it.
 # Render builds this file and runs the container. It sets $PORT (usually 10000).
-FROM php:8.3-apache
+FROM php:8.4-apache
 
 # PHP extensions the project needs: MySQL, zip (to read .zip/.docx files), bcmath, intl
 RUN apt-get update \

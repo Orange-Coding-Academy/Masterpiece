@@ -8,7 +8,7 @@
 
 Files used for the deploy:
 
-- `backend/Dockerfile`: PHP 8.3 + Apache image for the API.
+- `backend/Dockerfile`: PHP 8.4 + Apache image for the API.
 - `backend/docker/start.sh`: runs on every start: uses Render's port, caches config, runs `migrate --force`, and seeds the demo data the first time (`SEED_ON_EMPTY=true`).
 - `backend/app/Console/Commands/SeedIfEmpty.php`: `php artisan app:seed-if-empty` seeds only when the `users` table is empty.
 - `backend/.dockerignore`: keeps `.env`, `vendor` and tests out of the image.
