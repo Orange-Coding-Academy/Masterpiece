@@ -1,10 +1,11 @@
 import axios from 'axios'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, CalendarDays, Clock3, Globe, Send, Users } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Clock3, Globe, MessageCircle, Send, Users } from 'lucide-react'
 import { API_URL } from '../../config'
 import { formatDate, formatMoney, getErrorMessage } from '../../utils'
 import Avatar from '../../components/Avatar'
+import MessageModal from '../../components/MessageModal'
 
 // One open task. The "Apply" button needs the student to be logged in.
 const TaskDetails = () => {
@@ -13,6 +14,7 @@ const TaskDetails = () => {
   const allTasksLink = useLocation().pathname.startsWith('/member') ? '/member/find' : '/tasks'
   const [task, setTask] = useState(null)
   const [error, setError] = useState('')
+  const [askOpen, setAskOpen] = useState(false)
 
   const savedUser = localStorage.getItem('user')
   const user = localStorage.getItem('token') && savedUser ? JSON.parse(savedUser) : null
@@ -37,6 +39,15 @@ const TaskDetails = () => {
       return
     }
     navigate('/member/apply/' + task.id)
+  }
+
+  // A question to the company before applying.
+  const ask = () => {
+    if (!user) {
+      navigate('/login?next=/member/find/' + task.slug)
+      return
+    }
+    setAskOpen(true)
   }
 
   if (error) {
@@ -98,9 +109,14 @@ const TaskDetails = () => {
           </div>
         </div>
         {(!user || user.role === 'member') && (
-          <button className='btn btn-primary btn-lg' type='button' onClick={apply}>
-            <Send size={16} /> {user ? 'Apply for this task' : 'Log in to apply'}
-          </button>
+          <div className='detail-actions'>
+            <button className='btn btn-primary btn-lg' type='button' onClick={apply}>
+              <Send size={16} /> {user ? 'Apply for this task' : 'Log in to apply'}
+            </button>
+            <button className='btn btn-outline btn-lg' type='button' onClick={ask}>
+              <MessageCircle size={16} /> Ask the company
+            </button>
+          </div>
         )}
         {user && user.role !== 'member' && <p className='hint'>Only student accounts can apply for tasks.</p>}
       </section>
@@ -183,6 +199,18 @@ const TaskDetails = () => {
           )}
         </aside>
       </div>
+
+      {askOpen && (
+        <MessageModal
+          to={task.company_id}
+          toName={task.company_name}
+          taskId={task.id}
+          taskTitle={task.title}
+          hint='Ask about the work, the files, the tools or the deadline...'
+          messagesLink='/member/messages'
+          onClose={() => setAskOpen(false)}
+        />
+      )}
     </div>
   )
 }

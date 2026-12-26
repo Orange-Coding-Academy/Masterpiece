@@ -29,6 +29,7 @@ class DatabaseSeeder extends Seeder
             PortfolioSeeder::class,
             NotificationSeeder::class, // sample notifications for companies
             TrainingSeeder::class, // training opportunities + applications (after the notifications)
+            MessageSeeder::class, // sample conversations (admin, companies, students)
         ]);
     }
 }

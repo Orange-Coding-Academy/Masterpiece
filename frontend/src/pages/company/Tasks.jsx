@@ -7,6 +7,7 @@ import { formatDate, formatMoney, getErrorMessage, getFieldErrors, todayDate } f
 import Badge from '../../components/Badge'
 import ConfirmBox from '../../components/ConfirmBox'
 import FileList from '../../components/FileList'
+import MessageModal from '../../components/MessageModal'
 import Modal from '../../components/Modal'
 import Pagination from '../../components/Pagination'
 import TagInput from '../../components/TagInput'
@@ -70,6 +71,7 @@ const CompanyTasks = () => {
   const [details, setDetails] = useState(null)
   const [deleteTask, setDeleteTask] = useState(null)
   const [toast, setToast] = useState(null)
+  const [askCategory, setAskCategory] = useState(false)
 
   const getTasks = async () => {
     setLoading(true)
@@ -509,6 +511,12 @@ const CompanyTasks = () => {
                   ))}
                 </select>
                 <p className='field-error'>{errors.category_id}</p>
+                <p className='hint'>
+                  Not in the list?{' '}
+                  <button type='button' className='link-btn' onClick={() => setAskCategory(true)}>
+                    Ask the admin to add a category
+                  </button>
+                </p>
               </div>
               <div className={errors.budget ? 'field has-error' : 'field'}>
                 <label className='label'>Budget ({localStorage.getItem('currency') || 'JOD'})</label>
@@ -706,6 +714,16 @@ const CompanyTasks = () => {
         />
       )}
 
+      {askCategory && (
+        <MessageModal
+          to='admin'
+          toName='TaskBridge admin'
+          subject='Request: new category'
+          hint='Which category do you need, and what kind of tasks will you publish in it?'
+          messagesLink='/company/messages'
+          onClose={() => setAskCategory(false)}
+        />
+      )}
       <Toast toast={toast} onClose={() => setToast(null)} />
     </>
   )

@@ -10,6 +10,7 @@ import './styles/admin.css'
 import './styles/company.css'
 import './styles/extra.css'
 import './styles/member.css'
+import './styles/messages.css'
 import './styles/theme.css'
 
 // Use the theme the user chose last time (light or dark).

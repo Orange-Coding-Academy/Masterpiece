@@ -1,0 +1,64 @@
+# Render Blueprint for the TaskBridge API.
+# The values with "sync: false" are secrets: Render asks for them when you create the service.
+services:
+  - type: web
+    name: taskbridge-api
+    runtime: docker
+    rootDir: backend
+    plan: free
+    healthCheckPath: /up
+    envVars:
+      - key: APP_NAME
+        value: TaskBridge
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        sync: false            # from: php artisan key:generate --show
+      - key: APP_URL
+        sync: false            # https://taskbridge-api.onrender.com
+      - key: FRONTEND_URL
+        sync: false            # https://taskbridge.vercel.app
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false            # the same Vercel address
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: DB_CONNECTION
+        value: mysql
+      - key: DB_HOST
+        sync: false            # from TiDB Cloud
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_DATABASE
+        value: taskbridge
+      - key: DB_USERNAME
+        sync: false            # from TiDB Cloud (looks like xxxx.root)
+      - key: DB_PASSWORD
+        sync: false
+      - key: MYSQL_ATTR_SSL_CA
+        value: /etc/ssl/certs/ca-certificates.crt
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: FILESYSTEM_DISK
+        value: local
+      - key: SEED_ON_EMPTY
+        value: "true"
+      - key: SEED_ADMIN_IN_PRODUCTION
+        value: "true"
+      - key: SEED_ADMIN_EMAIL
+        value: admin@masterpiece.com
+      - key: SEED_ADMIN_PASSWORD
+        sync: false            # choose a strong password
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: STRIPE_SECRET
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false

@@ -1,12 +1,13 @@
 import axios from 'axios'
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, CreditCard, Plus, RotateCcw, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, CreditCard, MessageCircle, Plus, RotateCcw, Sparkles, X } from 'lucide-react'
 import { API_URL } from '../../config'
 import { formatDateTime, formatMoney, getErrorMessage, getFieldErrors, scoreColor } from '../../utils'
 import Avatar from '../../components/Avatar'
 import Badge from '../../components/Badge'
 import FileList from '../../components/FileList'
+import MessageModal from '../../components/MessageModal'
 import Modal from '../../components/Modal'
 import Toast from '../../components/Toast'
 
@@ -37,6 +38,7 @@ const ReviewDetail = () => {
   const [feedbackError, setFeedbackError] = useState('')
   const [saving, setSaving] = useState(false)
   const [toast, setToast] = useState(null)
+  const [messageOpen, setMessageOpen] = useState(false)
 
   useEffect(() => {
     const getTask = async () => {
@@ -149,6 +151,11 @@ const ReviewDetail = () => {
                     {task.student.university || 'Student'} · {task.student.email}
                   </p>
                 </div>
+                {task.student.id && (
+                  <button className='btn btn-outline btn-sm ml-auto' type='button' onClick={() => setMessageOpen(true)}>
+                    <MessageCircle size={16} /> Message the student
+                  </button>
+                )}
               </div>
             </div>
           </section>
@@ -430,6 +437,17 @@ const ReviewDetail = () => {
             )}
           </form>
         </Modal>
+      )}
+
+      {messageOpen && (
+        <MessageModal
+          to={task.student.id}
+          toName={task.student.name}
+          taskId={task.id}
+          taskTitle={task.title}
+          messagesLink='/company/messages'
+          onClose={() => setMessageOpen(false)}
+        />
       )}
 
       <Toast toast={toast} onClose={() => setToast(null)} />

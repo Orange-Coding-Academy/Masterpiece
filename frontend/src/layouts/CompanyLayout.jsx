@@ -14,12 +14,14 @@ import {
   X,
   Hourglass,
   GraduationCap,
+  MessagesSquare,
 } from 'lucide-react'
 import { API_URL } from '../config'
 import { LogoMark } from '../components/Logo'
 import Avatar from '../components/Avatar'
 import NotificationBell from '../components/NotificationBell'
 import ThemeButton from '../components/ThemeButton'
+import useMessageCount from '../components/useMessageCount'
 
 const links = [
   { to: '/company', text: 'Dashboard', icon: <LayoutDashboard size={18} /> },
@@ -28,6 +30,7 @@ const links = [
   { to: '/company/reviews', text: 'Task review', icon: <ClipboardCheck size={18} /> },
   { to: '/company/payments', text: 'Payments', icon: <Wallet size={18} /> },
   { to: '/company/trainings', text: 'Trainings', icon: <GraduationCap size={18} /> },
+  { to: '/company/messages', text: 'Messages', icon: <MessagesSquare size={18} /> },
 
   { to: '/company/account', text: 'Account', icon: <UserCog size={18} /> },
 ]
@@ -39,6 +42,7 @@ const CompanyLayout = () => {
   const [user, setUser] = useState(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [unreadCount, setUnreadCount] = useState(0)
+  const [messageCount, setMessageCount] = useMessageCount()
 
   let title = 'Dashboard'
   for (const link of links) {
@@ -138,6 +142,7 @@ const CompanyLayout = () => {
                   {link.icon}
                   <span>{link.text}</span>
                   {link.to === '/company/notifications' && unreadCount > 0 && <span className='nav-count'>{unreadCount}</span>}
+                  {link.to === '/company/messages' && messageCount > 0 && <span className='nav-count'>{messageCount}</span>}
                 </NavLink>
               </li>
             ))}
@@ -185,7 +190,7 @@ const CompanyLayout = () => {
             </div>
           )}
           {/* Pages can change the bell number and the company info with useOutletContext() */}
-          <Outlet context={{ setUnreadCount, loadUser }} />
+          <Outlet context={{ setUnreadCount, setMessageCount, loadUser }} />
         </main>
       </div>
     </div>

@@ -16,11 +16,13 @@ import {
   X,
   ExternalLink,
   BookOpen,
+  MessagesSquare,
 } from 'lucide-react'
 import { API_URL } from '../config'
 import { LogoMark } from '../components/Logo'
 import Avatar from '../components/Avatar'
 import ThemeButton from '../components/ThemeButton'
+import useMessageCount from '../components/useMessageCount'
 
 // The links in the sidebar.
 const links = [
@@ -33,6 +35,7 @@ const links = [
   { to: '/admin/applications', text: 'Applications', icon: <FileText size={18} /> },
   { to: '/admin/trainings', text: 'Trainings', icon: <BookOpen size={18} /> },
   { to: '/admin/payments', text: 'Payments', icon: <Wallet size={18} /> },
+  { to: '/admin/messages', text: 'Messages', icon: <MessagesSquare size={18} /> },
   { to: '/admin/settings', text: 'Settings', icon: <Settings size={18} /> },
 ]
 
@@ -42,6 +45,7 @@ const AdminLayout = () => {
   const location = useLocation()
   const [user, setUser] = useState(null)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [messageCount, setMessageCount] = useMessageCount()
 
   // The title of the page, from the link that matches the address.
   let title = 'Overview'
@@ -69,6 +73,7 @@ const AdminLayout = () => {
           return
         }
         localStorage.setItem('currency', me.currency || 'JOD')
+        localStorage.setItem('user', JSON.stringify(me))
         setUser(me)
       } catch (err) {
         // The token expired or the account was suspended.
@@ -123,6 +128,7 @@ const AdminLayout = () => {
                 <NavLink to={link.to} end className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}>
                   {link.icon}
                   <span>{link.text}</span>
+                  {link.to === '/admin/messages' && messageCount > 0 && <span className='nav-count'>{messageCount}</span>}
                 </NavLink>
               </li>
             ))}
@@ -162,7 +168,7 @@ const AdminLayout = () => {
         </header>
 
         <main className='admin-content'>
-          <Outlet />
+          <Outlet context={{ setMessageCount }} />
         </main>
       </div>
     </div>

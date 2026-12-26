@@ -22,6 +22,7 @@ class TaskPresenter
             'summary' => \Illuminate\Support\Str::limit(strtok((string) $task->description, "\n"), 160),
             'category' => $task->category?->name,
             'category_id' => $task->category_id,
+            'company_id' => $task->company_id,
             'company_name' => $task->company?->company_name,
             'company_logo_url' => $task->company?->logoUrl(),
             'budget' => $task->budget,

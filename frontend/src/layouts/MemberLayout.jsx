@@ -1,12 +1,13 @@
 import axios from 'axios'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { FileText, LayoutDashboard, ListChecks, LogOut, Menu, Search, Sparkles, UserRound, X } from 'lucide-react'
+import { FileText, LayoutDashboard, ListChecks, LogOut, Menu, MessagesSquare, Search, Sparkles, UserRound, X } from 'lucide-react'
 import { API_URL } from '../config'
 import { LogoMark } from '../components/Logo'
 import Avatar from '../components/Avatar'
 import NotificationBell from '../components/NotificationBell'
 import ThemeButton from '../components/ThemeButton'
+import useMessageCount from '../components/useMessageCount'
 
 // The sidebar, in the same order a student uses the site:
 // find a task -> apply -> do the work -> build the portfolio.
@@ -30,6 +31,7 @@ const groups = [
     title: 'Me',
     links: [
       { to: '/member/portfolio', text: 'My portfolio', icon: <Sparkles size={18} /> },
+      { to: '/member/messages', text: 'Messages', icon: <MessagesSquare size={18} /> },
       { to: '/member/profile', text: 'Profile & payments', icon: <UserRound size={18} /> },
     ],
   },
@@ -44,6 +46,7 @@ const MemberLayout = () => {
   const [user, setUser] = useState(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [unreadCount, setUnreadCount] = useState(0)
+  const [messageCount, setMessageCount] = useMessageCount()
 
   let title = 'Dashboard'
   for (const link of links) {
@@ -143,6 +146,7 @@ const MemberLayout = () => {
                     >
                       {link.icon}
                       <span className='nav-text'>{link.text}</span>
+                      {link.to === '/member/messages' && messageCount > 0 && <span className='nav-count'>{messageCount}</span>}
                     </NavLink>
                   </li>
                 ))}
@@ -182,7 +186,7 @@ const MemberLayout = () => {
         </header>
 
         <main className='admin-content'>
-          <Outlet context={{ setUnreadCount, loadUser, user }} />
+          <Outlet context={{ setUnreadCount, setMessageCount, loadUser, user }} />
         </main>
       </div>
     </div>

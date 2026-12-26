@@ -1,13 +1,14 @@
 import axios from 'axios'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { AlertTriangle, ArrowLeft, Building2, Download, FileDown, Send, Sparkles } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, Building2, Download, FileDown, MessageCircle, Send, Sparkles } from 'lucide-react'
 import { API_URL } from '../../config'
 import { formatDate, formatDateTime, formatMoney, getErrorMessage } from '../../utils'
 import { downloadPdf, fileNameFrom } from '../../components/pdf'
 import Badge from '../../components/Badge'
 import Countdown, { deadlineState } from '../../components/Countdown'
 import FileList from '../../components/FileList'
+import MessageModal from '../../components/MessageModal'
 import PlanPdf from '../../components/pdf/PlanPdf'
 import SendWorkModal from '../../components/SendWorkModal'
 import TaskPdf from '../../components/pdf/TaskPdf'
@@ -21,6 +22,7 @@ const TaskDetail = () => {
   const [error, setError] = useState('')
   const [analyzing, setAnalyzing] = useState(false)
   const [sendOpen, setSendOpen] = useState(false)
+  const [askOpen, setAskOpen] = useState(false)
   const [toast, setToast] = useState(null)
 
   // The hidden pages that become PDF files.
@@ -123,6 +125,9 @@ const TaskDetail = () => {
           onClick={() => downloadPdf(taskPdfRef.current, 'task-' + fileNameFrom(task.title) + '.pdf')}
         >
           <Download size={16} /> Download task (PDF)
+        </button>
+        <button className='btn btn-outline' type='button' onClick={() => setAskOpen(true)}>
+          <MessageCircle size={16} /> Message the company
         </button>
         {task.can_send && (
           <button className='btn btn-primary' type='button' onClick={() => setSendOpen(true)}>
@@ -300,6 +305,17 @@ const TaskDetail = () => {
         )}
       </div>
 
+      {askOpen && (
+        <MessageModal
+          to={task.company_id}
+          toName={task.company_name}
+          taskId={task.id}
+          taskTitle={task.title}
+          hint='Ask the company about the work...'
+          messagesLink='/member/messages'
+          onClose={() => setAskOpen(false)}
+        />
+      )}
       {sendOpen && <SendWorkModal task={task} onClose={() => setSendOpen(false)} onSent={afterSend} />}
       <Toast toast={toast} onClose={() => setToast(null)} />
     </>

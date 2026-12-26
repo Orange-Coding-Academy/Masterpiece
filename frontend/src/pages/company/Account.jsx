@@ -1,9 +1,11 @@
 import axios from 'axios'
 import { useEffect, useState } from 'react'
-import { useOutletContext } from 'react-router-dom'
+import { Link, useOutletContext } from 'react-router-dom'
+import { MessageCircle } from 'lucide-react'
 import { API_URL } from '../../config'
 import { getErrorMessage, getFieldErrors } from '../../utils'
 import Avatar from '../../components/Avatar'
+import MessageModal from '../../components/MessageModal'
 import Toast from '../../components/Toast'
 
 const emptyPasswords = { current_password: '', password: '', password_confirmation: '' }
@@ -13,6 +15,7 @@ const CompanyAccount = () => {
   // From CompanyLayout: loads the company again so the sidebar shows the new name and logo.
   const { loadUser } = useOutletContext()
   const [toast, setToast] = useState(null)
+  const [contactOpen, setContactOpen] = useState(false)
 
   // Company profile
   const [profile, setProfile] = useState(null)
@@ -113,6 +116,22 @@ const CompanyAccount = () => {
 
   return (
     <div className='account-grid'>
+      <section className='card span-all'>
+        <div className='card-body contact-admin'>
+          <div>
+            <h3>Need help from TaskBridge?</h3>
+            <p>Need a category that is not in the list, or help with your account? Write to the admin team.</p>
+          </div>
+          <div className='detail-actions'>
+            <Link className='btn btn-ghost' to='/company/messages'>
+              My messages
+            </Link>
+            <button className='btn btn-outline' type='button' onClick={() => setContactOpen(true)}>
+              <MessageCircle size={16} /> Message the admin
+            </button>
+          </div>
+        </div>
+      </section>
       <section className='card'>
         <div className='card-head'>
           <div>
@@ -262,6 +281,15 @@ const CompanyAccount = () => {
         </div>
       </section>
 
+      {contactOpen && (
+        <MessageModal
+          to='admin'
+          toName='TaskBridge admin'
+          hint='For example: we want to publish tasks for video editing, can you add a Video Editing category?'
+          messagesLink='/company/messages'
+          onClose={() => setContactOpen(false)}
+        />
+      )}
       <Toast toast={toast} onClose={() => setToast(null)} />
     </div>
   )

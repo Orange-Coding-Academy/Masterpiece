@@ -59,6 +59,7 @@ There are three kinds of users:
 - **Trainings**: browse free training opportunities from companies and apply. When the company marks the training as finished, it is added to the portfolio.
 - **Profile**: info, photo, skills, password, payments history and the Stripe payout account.
 - **Notifications** for everything the company or admin does.
+- **Messages**: ask a company about a task before or while working on it ("Ask the company"), and write to the admin team for help.
 
 ### Company
 - Dashboard with charts, tasks, applications, reviews and payments.
@@ -67,12 +68,14 @@ There are three kinds of users:
 - Review submitted work with an **AI review** that reads code, zip, docx, pdf, images and GitHub links.
 - Approve and pay with **Stripe Checkout**, or ask for changes.
 - **Trainings**: post free training opportunities (on-site, remote or hybrid), accept or reject students, and mark a training as finished.
+- **Messages**: answer students' questions, write to students who worked on its tasks, and ask the admin (for example for a new category).
 
 ### Admin
 - Dashboard with platform statistics.
 - Manage members, companies, tasks, applications, trainings, categories and skills.
 - Commission settings.
 - **Pay student**: sends the student's share to their Stripe account.
+- **Messages**: answer companies and students, or start a conversation with anyone.
 
 ### Everywhere
 - **Light and dark mode**: one button switches the whole site, and the choice is remembered.
@@ -141,7 +144,7 @@ Masterpiece2/
 │   │   └── seeders/              demo data (companies, students, tasks, payments ...)
 │   ├── docs/API.md               every API endpoint
 │   ├── routes/api.php
-│   └── tests/Feature/            80 tests
+│   └── tests/Feature/            85 tests
 ├── frontend/                     React app
 │   └── src/
 │       ├── components/           shared parts (Modal, Badge, Countdown, PDF ...)

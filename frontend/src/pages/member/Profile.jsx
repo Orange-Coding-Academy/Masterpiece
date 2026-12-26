@@ -1,10 +1,11 @@
 import axios from 'axios'
 import { useEffect, useState } from 'react'
-import { useOutletContext, useSearchParams } from 'react-router-dom'
-import { CheckCircle2, CreditCard, ExternalLink, Hourglass, Wallet } from 'lucide-react'
+import { Link, useOutletContext, useSearchParams } from 'react-router-dom'
+import { CheckCircle2, CreditCard, ExternalLink, Hourglass, MessageCircle, Wallet } from 'lucide-react'
 import { API_URL } from '../../config'
 import { formatDate, formatMoney, getErrorMessage, getFieldErrors } from '../../utils'
 import Avatar from '../../components/Avatar'
+import MessageModal from '../../components/MessageModal'
 import Pagination from '../../components/Pagination'
 import TagInput from '../../components/TagInput'
 import Toast from '../../components/Toast'
@@ -17,6 +18,7 @@ const Profile = () => {
   const { loadUser } = useOutletContext()
   const [searchParams] = useSearchParams()
   const [toast, setToast] = useState(null)
+  const [contactOpen, setContactOpen] = useState(false)
 
   // Information
   const [form, setForm] = useState(null)
@@ -180,6 +182,22 @@ const Profile = () => {
   return (
     <div className='profile-page'>
       <div className='account-grid'>
+        <section className='card span-all'>
+          <div className='card-body contact-admin'>
+            <div>
+              <h3>Need help from TaskBridge?</h3>
+              <p>A problem with a task, a payment or your account? Write to the admin team and we will answer you here.</p>
+            </div>
+            <div className='detail-actions'>
+              <Link className='btn btn-ghost' to='/member/messages'>
+                My messages
+              </Link>
+              <button className='btn btn-outline' type='button' onClick={() => setContactOpen(true)}>
+                <MessageCircle size={16} /> Message the admin
+              </button>
+            </div>
+          </div>
+        </section>
         <section className='card'>
           <div className='card-head'>
             <div>
@@ -439,6 +457,15 @@ const Profile = () => {
         <Pagination meta={paymentsMeta} onChange={setPaymentsPage} />
       </section>
 
+      {contactOpen && (
+        <MessageModal
+          to='admin'
+          toName='TaskBridge admin'
+          hint='Tell us what happened...'
+          messagesLink='/member/messages'
+          onClose={() => setContactOpen(false)}
+        />
+      )}
       <Toast toast={toast} onClose={() => setToast(null)} />
     </div>
   )

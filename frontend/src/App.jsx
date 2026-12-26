@@ -52,6 +52,7 @@ import ReviewDetail from './pages/company/ReviewDetail'
 import CompanyPayments from './pages/company/Payments'
 import PaymentResult from './pages/company/PaymentResult'
 import Notifications from './pages/Notifications'
+import Messages from './pages/Messages'
 import CompanyAccount from './pages/company/Account'
 
 function App() {
@@ -86,6 +87,7 @@ function App() {
         <Route path='trainings/apply/:id' element={<TrainingApply />} />
         <Route path='portfolio' element={<MyPortfolio />} />
         <Route path='notifications' element={<Notifications />} />
+        <Route path='messages' element={<Messages area='member' />} />
         <Route path='profile' element={<Profile />} />
       </Route>
 
@@ -100,6 +102,7 @@ function App() {
         <Route path='applications' element={<Applications />} />
         <Route path='trainings' element={<AdminTrainings />} />
         <Route path='payments' element={<Payments />} />
+        <Route path='messages' element={<Messages area='admin' />} />
         <Route path='settings' element={<Settings />} />
       </Route>
 
@@ -114,6 +117,7 @@ function App() {
         <Route path='payments' element={<CompanyPayments />} />
         <Route path='payments/result' element={<PaymentResult />} />
         <Route path='notifications' element={<Notifications />} />
+        <Route path='messages' element={<Messages area='company' />} />
         <Route path='account' element={<CompanyAccount />} />
       </Route>
 

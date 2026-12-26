@@ -253,6 +253,20 @@ Training application statuses: `pending` → `accepted` → `completed` (added t
 | PATCH | `/notifications/{id}/read` | Mark one as read |
 | POST | `/notifications/read-all` | Mark all as read |
 
+## Messages (any signed-in user)
+
+Who can start a conversation: a student or company -> the admin team; a student -> a company (from one of its tasks);
+a company -> a student who worked on one of its tasks; an admin -> any student or company. Both sides can reply.
+
+| Method | URL | What it does |
+|---|---|---|
+| GET | `/messages?filter=unread&search=` | My conversations + `unread_count` |
+| GET | `/messages/unread-count` | Number shown next to "Messages" |
+| GET | `/messages/contacts?search=` | People I can write to (company: its students, admin: search) |
+| POST | `/messages` | `to` ("admin" or a user id), `task_id`?, `subject` (needed without a task), `body` |
+| GET | `/messages/{id}` | The conversation and its messages (marks it as read) |
+| POST | `/messages/{id}/reply` | `body` |
+
 ## Stripe webhook
 
 `POST /stripe/webhook` is called by Stripe (no token). The `Stripe-Signature` header is checked with `STRIPE_WEBHOOK_SECRET`. On `checkout.session.completed` the task is completed, the same as `/company/payments/confirm`.

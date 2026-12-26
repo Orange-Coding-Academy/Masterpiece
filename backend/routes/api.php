@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\Admin\TrainingController as AdminTrainingController
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\Company;
 use App\Http\Controllers\Api\Member;
+use App\Http\Controllers\Api\MessageController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PublicController;
 use App\Http\Controllers\Api\StripeWebhookController;
@@ -107,6 +108,15 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'active', 'role:admin'])->gr
 });
 
 // ---------------- Notifications (any signed-in user) ----------------
+Route::prefix('messages')->middleware(['auth:sanctum', 'active'])->group(function () {
+    Route::get('/', [MessageController::class, 'index']);
+    Route::get('/unread-count', [MessageController::class, 'unreadCount']);
+    Route::get('/contacts', [MessageController::class, 'contacts']);
+    Route::post('/', [MessageController::class, 'store'])->middleware('throttle:30,1');
+    Route::get('/{id}', [MessageController::class, 'show'])->whereNumber('id');
+    Route::post('/{id}/reply', [MessageController::class, 'reply'])->whereNumber('id')->middleware('throttle:60,1');
+});
+
 Route::prefix('notifications')->middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('/', [NotificationController::class, 'index']);
     Route::get('/unread-count', [NotificationController::class, 'unreadCount']);
